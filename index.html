@@ -3,432 +3,208 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>どすん！ - オンライン対戦カードゲーム</title>
+<title>どすん！</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#0f172a;color:#f8fafc;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px;overflow-x:hidden}
-body.shake{animation:screenShake .55s cubic-bezier(.36,.07,.19,.97) both}
-@keyframes screenShake{
-  0%,100%{transform:translate(0,0) rotate(0deg)}
-  10%{transform:translate(-10px,-8px) rotate(-1.5deg)}
-  20%{transform:translate(10px,6px) rotate(1.5deg)}
-  30%{transform:translate(-9px,7px) rotate(-1deg)}
-  40%{transform:translate(9px,-6px) rotate(1deg)}
-  50%{transform:translate(-7px,5px) rotate(-.8deg)}
-  60%{transform:translate(7px,-4px) rotate(.8deg)}
-  70%{transform:translate(-4px,3px)}
-  80%{transform:translate(4px,-2px)}
-  90%{transform:translate(-2px,1px)}
-}
-.cutin{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:cutinFade 1.65s ease-out forwards}
-.cutin.dosun{background:radial-gradient(circle,rgba(239,68,68,.92) 0%,rgba(127,29,29,.96) 65%,rgba(15,23,42,.98) 100%)}
-.cutin.counter{background:radial-gradient(circle,rgba(250,204,21,.95) 0%,rgba(37,99,235,.96) 65%,rgba(15,23,42,.98) 100%)}
-.cutin-flash{position:fixed;inset:0;background:#fff;z-index:101;pointer-events:none;animation:flashOut .35s ease-out forwards}
-@keyframes flashOut{0%{opacity:.95}100%{opacity:0}}
-@keyframes cutinFade{
-  0%{opacity:0;transform:scale(2.2)}
-  12%{opacity:1;transform:scale(.95)}
-  18%{transform:scale(1.03)}
-  24%,80%{opacity:1;transform:scale(1)}
-  100%{opacity:0;transform:scale(1.12)}
-}
-.cutin-sub{font-size:18px;font-weight:900;letter-spacing:2px;color:#fef08a;text-shadow:0 3px 10px rgba(0,0,0,.8);margin-bottom:6px;animation:slideInLeft .35s ease-out}
-.cutin-main{font-size:48px;font-weight:900;letter-spacing:4px;color:#fff;text-shadow:0 6px 0 #7f1d1d,0 10px 25px rgba(0,0,0,.9);transform:skewX(-8deg)}
-.cutin.counter .cutin-main{font-size:40px;text-shadow:0 6px 0 #1e3a8a,0 10px 25px rgba(0,0,0,.9)}
-.cutin-badge{margin-top:12px;padding:6px 18px;border-radius:99px;background:rgba(0,0,0,.65);border:2px solid #fbbf24;color:#fbbf24;font-size:15px;font-weight:800}
-@keyframes slideInLeft{0%{transform:translateX(-60px);opacity:0}100%{transform:translateX(0);opacity:1}}
-
-.box{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;width:100%;max-width:480px;margin:auto;box-shadow:0 10px 25px rgba(0,0,0,.4);position:relative}
-h1{text-align:center;font-size:28px;color:#fbbf24;margin-bottom:4px;letter-spacing:2px}
-.sub{text-align:center;font-size:12px;color:#94a3b8;margin-bottom:16px}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px;margin-bottom:10px}
-button{width:100%;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px;transition:.15s}
+body.shake{animation:shk .5s both}
+@keyframes shk{0%,100%{transform:translate(0,0)}15%{transform:translate(-10px,-8px)}30%{transform:translate(10px,6px)}45%{transform:translate(-8px,6px)}60%{transform:translate(8px,-5px)}75%{transform:translate(-4px,3px)}}
+.cutin{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:ci 1.6s ease-out forwards}
+.cutin.dosun{background:radial-gradient(circle,rgba(239,68,68,.94),rgba(15,23,42,.98))}
+.cutin.counter{background:radial-gradient(circle,rgba(250,204,21,.95),rgba(37,99,235,.96),rgba(15,23,42,.98))}
+.fl{position:fixed;inset:0;background:#fff;z-index:101;pointer-events:none;animation:flo .35s forwards}
+@keyframes flo{0%{opacity:.95}100%{opacity:0}}
+@keyframes ci{0%{opacity:0;transform:scale(2)}15%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+.ci-s{font-size:18px;font-weight:900;color:#fef08a;margin-bottom:6px}
+.ci-m{font-size:44px;font-weight:900;color:#fff;text-shadow:0 5px 0 #7f1d1d;transform:skewX(-8deg)}
+.ci-b{margin-top:12px;padding:6px 16px;border-radius:99px;background:rgba(0,0,0,.7);border:2px solid #fbbf24;color:#fbbf24;font-size:14px;font-weight:700}
+.box{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;width:100%;max-width:480px;margin:auto}
+h1{text-align:center;font-size:28px;color:#fbbf24;margin-bottom:4px}
+.sub{text-align:center;font-size:12px;color:#94a3b8;margin-bottom:12px}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px;margin-bottom:8px}
+button{width:100%;padding:11px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:7px}
 button:active{transform:scale(.98)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.btn-p{background:#f59e0b;color:#0f172a}
-.btn-b{background:#3b82f6;color:#fff}
-.btn-g{background:#10b981;color:#0f172a}
-.btn-r{background:#ef4444;color:#fff;animation:pulse 1s infinite}
-.btn-s{background:#334155;color:#e2e8f0}
-.audio-bar{display:flex;justify-content:flex-end;gap:5px;margin-bottom:6px;flex-wrap:wrap}
-.snd-btn,.bgm-btn,.rule-btn{width:auto;padding:4px 9px;font-size:11px;margin:0;border-radius:99px;background:#334155;color:#fbbf24}
-.bgm-btn{color:#38bdf8}
-.rule-btn{color:#a7f3d0;border:1px solid #059669}
-.snd-btn.off,.bgm-btn.off{color:#94a3b8;opacity:.75}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-.row{display:flex;gap:8px}
-.badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#334155}
-.players{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
-.p-card{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:8px;font-size:12px}
-.p-card.turn{border-color:#fbbf24;background:#1e1b18}
-.p-card.exposed{border-color:#ef4444;background:#2a1215}
-.open-cards{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;padding-top:5px;border-top:1px dashed #7f1d1d}
-.mini-card{background:#fff;color:#0f172a;border-radius:4px;padding:1px 4px;font-size:11px;font-weight:800}
-.mini-card.red{color:#dc2626}
-.warn-banner{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:8px;padding:8px;font-size:12px;font-weight:700;text-align:center;margin-bottom:8px}
-.field{background:#064e3b;border:3px solid #047857;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px;position:relative}
-.card{display:inline-flex;flex-direction:column;justify-content:space-between;width:64px;height:92px;background:#fff;color:#0f172a;border-radius:8px;padding:6px;font-weight:800;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,.4);user-select:none;vertical-align:middle;margin:4px}
-.card.red{color:#dc2626}
-.card.playable{outline:3px solid #fbbf24;transform:translateY(-6px);cursor:pointer}
-.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:104px;margin:8px 0}
-.log{background:#0f172a;border-radius:8px;padding:8px;font-size:12px;color:#cbd5e1;height:68px;overflow-y:auto;margin-bottom:10px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
-.rule-modal{z-index:80}
-.rule-box{max-height:85vh;overflow-y:auto;text-align:left}
-.rule-sec{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12px;line-height:1.55;color:#e2e8f0}
-.rule-sec h4{color:#fbbf24;font-size:13px;margin-bottom:4px;display:flex;align-items:center;gap:5px}
-.rule-sec ul{padding-left:16px}
-.rule-sec li{margin-bottom:2px}
-.tag-num{display:inline-block;background:#334155;color:#fbbf24;font-weight:800;padding:0 6px;border-radius:4px;margin-right:4px}
-.hidden{display:none!important}
-.suit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.bp{background:#f59e0b;color:#0f172a}.bb{background:#3b82f6;color:#fff}.bg{background:#10b981;color:#0f172a}.bs{background:#334155;color:#e2e8f0}.bc{background:#8b5cf6;color:#fff;font-size:13px;padding:9px 4px}
+.br{background:#ef4444;color:#fff;animation:pls 1s infinite}
+@keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.sb{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:9px;margin-top:6px}
+.ab{display:flex;justify-content:flex-end;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.tb{width:auto;padding:4px 8px;font-size:11px;margin:0;border-radius:99px;background:#334155;color:#fbbf24}
+.tb.off{color:#94a3b8;opacity:.7}
+.row{display:flex;gap:6px}
+.bdg{padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#334155}
+.pls{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
+.pc{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:7px;font-size:12px}
+.pc.turn{border-color:#fbbf24;background:#1e1b18}.pc.exp{border-color:#ef4444;background:#2a1215}
+.oc{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;padding-top:4px;border-top:1px dashed #7f1d1d}
+.mc{background:#fff;color:#0f172a;border-radius:4px;padding:1px 4px;font-size:11px;font-weight:800}.mc.red{color:#dc2626}
+.wb{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:8px;padding:7px;font-size:12px;font-weight:700;text-align:center;margin-bottom:7px}
+.fld{background:#064e3b;border:3px solid #047857;border-radius:14px;padding:14px;text-align:center;margin-bottom:10px}
+.cd{display:inline-flex;flex-direction:column;justify-content:space-between;width:62px;height:88px;background:#fff;color:#0f172a;border-radius:8px;padding:5px;font-weight:800;font-size:17px;user-select:none;margin:3px}
+.cd.red{color:#dc2626}.cd.ok{outline:3px solid #fbbf24;transform:translateY(-6px);cursor:pointer}
+.hd{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:98px;margin:6px 0}
+.lg{background:#0f172a;border-radius:8px;padding:7px;font-size:11px;color:#cbd5e1;height:62px;overflow-y:auto}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.rs{background:#0f172a;border:1px solid #334155;border-radius:9px;padding:9px;margin-bottom:7px;font-size:12px;line-height:1.5}
+.rs h4{color:#fbbf24;margin-bottom:3px}.rs ul{padding-left:15px}
+.hid{display:none!important}
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 </style>
 </head>
 <body>
-
-<div id="cutinOverlay" class="hidden"></div>
-<div id="cutinFlash" class="hidden"></div>
+<div id="co" class="hid"></div><div id="cf" class="hid"></div>
 
 <div id="lobby" class="box">
-  <div class="audio-bar">
-    <button class="rule-btn" onclick="openRules()">📖 ルール</button>
-    <button class="bgm-btn" onclick="toggleBgm()">🎵 BGM ON</button>
-    <button class="snd-btn" onclick="toggleSound()">🔊 SE ON</button>
+  <div class="ab"><button class="tb" style="color:#a7f3d0" onclick="opR()">📖 ルール</button><button class="tb b-t" style="color:#38bdf8" onclick="tgB()">🎵 BGM ON</button><button class="tb s-t" onclick="tgS()">🔊 SE ON</button></div>
+  <h1>どすん！</h1><p class="sub">2〜4人オンライン＆ソロ対戦</p>
+  <input id="nm" placeholder="あなたの名前" maxlength="10">
+  <button class="bp" onclick="ua();mkR()">🌐 部屋を作る（ホスト）</button>
+  <div style="text-align:center;font-size:11px;color:#64748b;margin:4px 0">または招待部屋に入る</div>
+  <div class="row"><input id="ri" placeholder="4桁番号" maxlength="4" style="margin:0;text-align:center;letter-spacing:3px"><button class="bb" onclick="ua();jnR()" style="margin:0;width:45%">参加</button></div>
+  <div class="sb"><div style="font-size:12px;font-weight:700;color:#c4b5fd;text-align:center;margin-bottom:6px">🤖 ソロ練習（vs CPU）</div>
+    <div class="row"><button class="bc" style="margin:0" onclick="ua();stS(1)">vs CPU 1人</button><button class="bc" style="margin:0" onclick="ua();stS(2)">vs CPU 2人</button><button class="bc" style="margin:0" onclick="ua();stS(3)">vs CPU 3人</button></div>
   </div>
-  <h1>どすん！</h1>
-  <p class="sub">2〜4人オンライン通信対戦（外部登録不要P2P版）</p>
-  <input id="nameInput" placeholder="あなたの名前（例：こーき）" maxlength="10">
-  <button class="btn-p" onclick="unlockAudio();createRoom()">部屋を作る（ホスト）</button>
-  <div style="text-align:center;font-size:12px;color:#64748b;margin:6px 0">または招待された部屋に入る</div>
-  <div class="row">
-    <input id="roomInput" placeholder="4桁の番号" maxlength="4" style="margin:0;text-align:center;letter-spacing:4px">
-    <button class="btn-b" onclick="unlockAudio();joinRoom()" style="margin:0;width:45%">参加</button>
-  </div>
-  <p id="statusMsg" style="font-size:12px;color:#fbbf24;text-align:center;margin-top:10px"></p>
+  <p id="st" style="font-size:12px;color:#fbbf24;text-align:center;margin-top:8px"></p>
 </div>
 
-<div id="waitRoom" class="box hidden">
-  <div class="audio-bar">
-    <button class="rule-btn" onclick="openRules()">📖 ルール</button>
-    <button class="bgm-btn" onclick="toggleBgm()">🎵 BGM ON</button>
-    <button class="snd-btn" onclick="toggleSound()">🔊 SE ON</button>
-  </div>
-  <h1>待機室</h1>
-  <p class="sub">部屋番号: <strong id="dispRoom" style="font-size:22px;color:#fbbf24;letter-spacing:3px"></strong></p>
-  <div id="memberList" style="margin-bottom:12px"></div>
-  <button class="btn-g" onclick="copyInvite()">📋 招待文＋URLをコピー</button>
-  <button id="startBtn" class="btn-p hidden" onclick="unlockAudio();hostStartMatch()">ゲーム開始（2〜4人）</button>
-  <p id="waitMsg" style="font-size:12px;color:#94a3b8;text-align:center"></p>
+<div id="wait" class="box hid">
+  <div class="ab"><button class="tb" style="color:#a7f3d0" onclick="opR()">📖 ルール</button><button class="tb b-t" style="color:#38bdf8" onclick="tgB()">🎵 BGM ON</button><button class="tb s-t" onclick="tgS()">🔊 SE ON</button></div>
+  <h1>待機室</h1><p class="sub">部屋番号: <strong id="dr" style="font-size:22px;color:#fbbf24;letter-spacing:3px"></strong></p>
+  <div id="ml" style="margin-bottom:10px"></div>
+  <button class="bg" onclick="cpI()">📋 招待文＋URLをコピー</button>
+  <button id="sbBtn" class="bp hid" onclick="ua();hSt()">ゲーム開始（2〜4人）</button>
+  <p id="wm" style="font-size:12px;color:#94a3b8;text-align:center"></p>
 </div>
 
-<div id="game" class="box hidden" style="max-width:540px">
+<div id="game" class="box hid" style="max-width:540px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:4px;flex-wrap:wrap">
-    <div style="display:flex;gap:4px">
-      <span class="badge" id="roundBadge">Round 1</span>
-      <span class="badge" id="dirBadge">↻ 時計回り</span>
-      <span class="badge" id="deckBadge">山札: 0</span>
-    </div>
-    <div style="display:flex;gap:4px">
-      <button class="rule-btn" onclick="openRules()">📖 ルール</button>
-      <button class="bgm-btn" onclick="toggleBgm()">🎵 BGM ON</button>
-      <button class="snd-btn" onclick="toggleSound()">🔊 SE ON</button>
-    </div>
+    <div style="display:flex;gap:4px"><span class="bdg" id="rb">R1</span><span class="bdg" id="db">↻</span><span class="bdg" id="dk">山:0</span></div>
+    <div style="display:flex;gap:4px"><button class="tb" style="color:#a7f3d0" onclick="opR()">📖 ルール</button><button class="tb b-t" style="color:#38bdf8" onclick="tgB()">🎵 BGM ON</button><button class="tb s-t" onclick="tgS()">🔊 SE ON</button></div>
   </div>
-  <div id="playersArea" class="players"></div>
-
-  <div class="field">
-    <div style="font-size:12px;color:#a7f3d0;margin-bottom:4px" id="turnInfo">待機中...</div>
-    <div id="topCardArea"></div>
-    <div id="suitOverride" style="font-size:13px;font-weight:700;color:#fde047;margin-top:4px"></div>
+  <div id="pa" class="pls"></div>
+  <div class="fld"><div style="font-size:12px;color:#a7f3d0;margin-bottom:4px" id="ti"></div><div id="tc"></div><div id="so" style="font-size:13px;font-weight:700;color:#fde047;margin-top:4px"></div></div>
+  <div>
+    <div id="fw" class="wb hid">⚠️ 手札8枚以上（公開中）！出せる札があるため必ず1枚出してください</div>
+    <button id="dsB" class="br hid" onclick="sa({type:'DOSUN'})">🔥 どすん！！宣言（勝利）</button>
+    <button id="ctB" class="br hid" onclick="sa({type:'COUNTER'})">⚡ どすん返し！！（2倍）</button>
+    <button id="drB" class="bb hid" onclick="sa({type:'DRAW'})">山札から1枚引く</button>
   </div>
-
-  <div id="actionArea">
-    <div id="forcePlayWarn" class="warn-banner hidden">⚠️ 手札8枚以上（手札公開中）！出せるカードがあるため必ず1枚出してください</div>
-    <button id="dosunBtn" class="btn-r hidden" onclick="sendAction({type:'DOSUN'})">🔥 どすん！！宣言（勝利）</button>
-    <button id="counterBtn" class="btn-r hidden" onclick="sendAction({type:'COUNTER'})">⚡ どすん返し！！（ポイント2倍）</button>
-    <button id="drawBtn" class="btn-b hidden" onclick="sendAction({type:'DRAW'})">山札から1枚引く</button>
-  </div>
-
-  <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8">
-    <span id="myHandLabel">あなたの手札</span>
-    <span id="sumBadge" style="color:#fbbf24;font-weight:700">合計: 0</span>
-  </div>
-  <div id="handArea" class="hand"></div>
-  <div id="logArea" class="log"></div>
+  <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8"><span id="hl">手札</span><span id="sm" style="color:#fbbf24;font-weight:700">合計:0</span></div>
+  <div id="ha" class="hd"></div><div id="la" class="lg"></div>
 </div>
 
-<div id="modal" class="modal hidden">
-  <div class="box" style="text-align:center" id="modalBody"></div>
-</div>
+<div id="md" class="md hid"><div class="box" style="text-align:center" id="mb"></div></div>
 
-<div id="ruleModal" class="modal rule-modal hidden" onclick="if(event.target===this)closeRules()">
-  <div class="box rule-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3 style="color:#fbbf24;font-size:18px">📖 「どすん！」簡易ルール</h3>
-      <button class="btn-s" onclick="closeRules()" style="width:auto;padding:5px 12px;margin:0;font-size:12px">✕ 閉じる</button>
-    </div>
-
-    <div class="rule-sec">
-      <h4>🔥 基本ルール＆「どすん！」勝利</h4>
-      <ul>
-        <li>初期手札は<strong>3枚</strong>。数字は <strong>A=1, J=11, Q=12, K=13</strong> で計算します。</li>
-        <li>自分の番では、場札と<strong>同じクラス（絵柄）</strong>または<strong>同じ数字</strong>を1枚出せます（出せても山札から1枚引いて合計調整できます）。</li>
-        <li>自分以外の誰かが出したカードの数字と、<strong>自分の手札合計が一致</strong>したら割り込みで<strong>「どすん！」宣言勝利（+100pt）</strong>！</li>
-        <li>2ラウンド目以降は、前回<strong>「どすん！」された人</strong>からスタートします。</li>
-      </ul>
-    </div>
-
-    <div class="rule-sec">
-      <h4>✨ 特殊カード（4種類）</h4>
-      <ul>
-        <li><span class="tag-num">2</span><strong>ツードロー</strong>：次のプレイヤーに山札から2枚引かせます。</li>
-        <li><span class="tag-num">8</span><strong>色替え</strong>：場の絵柄や数字に関係なくいつでも出せ、好きなクラスを指定できます。</li>
-        <li><span class="tag-num">11</span><strong>リバース</strong>：3〜4人対戦時は順番が逆回りになります（<strong>2人対戦時は効果なし</strong>）。</li>
-        <li><span class="tag-num">12</span><strong>スキップ</strong>：次のプレイヤーの順番を1回飛ばします。</li>
-      </ul>
-    </div>
-
-    <div class="rule-sec">
-      <h4>⚡ 開幕ルール＆どすん返し！</h4>
-      <ul>
-        <li><strong>開幕マリガン</strong>：最初の3枚がすべて絵札（J/Q/K）なら引き直せます。</li>
-        <li><strong>開幕どすん！</strong>：最初にめくられた1枚目と手札合計が一致したら、他全員から<strong>100ptずつ総取り</strong>！</li>
-        <li><strong>どすん返し！（2倍）</strong>：誰かが「どすん！」を宣言した直後、同じ合計値を持つ人がいればカウンター発動！<strong>+200pt</strong>を奪って逆転勝利します。</li>
-      </ul>
-    </div>
-
-    <div class="rule-sec" style="border-color:#ef4444">
-      <h4 style="color:#fca5a5">👁️ 手札8枚以上ペナルティ</h4>
-      <ul>
-        <li>手札が<strong>8枚以上</strong>になると、7枚以下に戻るまで<strong>全員に手札が公開</strong>されます。</li>
-        <li>さらに8枚以上の状態で自分の番が来たとき、<strong>場に出せるカードがある場合は引くことができず必ず1枚出さなければなりません</strong>。</li>
-      </ul>
-    </div>
-
-    <button class="btn-p" onclick="closeRules()" style="margin-top:4px;margin-bottom:0">ゲームに戻る</button>
+<div id="rm" class="md hid" style="z-index:80" onclick="if(event.target===this)clR()">
+  <div class="box" style="max-height:85vh;overflow-y:auto;text-align:left">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="color:#fbbf24">📖 「どすん！」ルール</h3><button class="bs" onclick="clR()" style="width:auto;padding:4px 10px;margin:0;font-size:12px">✕</button></div>
+    <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（引いて調整も可）。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
+    <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー）</li><li><b>8</b>：いつでも出せて好きな絵柄を指定（色替え）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
+    <div class="rs"><h4>⚡ 開幕＆どすん返し</h4><ul><li><b>開幕マリガン</b>：初期3枚が全て絵札なら引き直し可。</li><li><b>開幕どすん！</b>：最初の1枚目と一致で他全員から100pt総取り。</li><li><b>どすん返し！</b>：どすん宣言直後に同じ合計値ならカウンター成功（<b>+200pt・2倍</b>）。</li></ul></div>
+    <div class="rs" style="border-color:#ef4444"><h4 style="color:#fca5a5">👁️ 8枚以上ペナルティ</h4><ul><li><b>8枚以上</b>の間は全員に<b>手札公開</b>。さらに出せる札がある時は引くのが禁止され<b>強制的に1枚出す</b>必要があります。</li></ul></div>
+    <button class="bp" onclick="clR()" style="margin:0">閉じる</button>
   </div>
 </div>
 
 <script>
-const SUITS=['♠','♥','♦','♣'],PREFIX='dosun-game-2026-';
-let peer,myId,myName,isHost=false,roomCode='',conns=[],hostConn=null,G=null;
-let audioCtx=null,soundOn=true,bgmOn=true,lastSfxId=0,lastCutinId=0;
-let bgmTimer=null,bgmStep=0,bgmFast=false;
-
-const BGM_LEAD=[523.25,659.25,783.99,659.25, 587.33,739.99,880.00,739.99, 659.25,783.99,987.77,783.99, 880.00,783.99,659.25,587.33];
-const BGM_BASS=[130.81,0,196.00,0, 146.83,0,220.00,0, 164.81,0,246.94,0, 174.61,196.00,220.00,246.94];
-
-function openRules(){
-  unlockAudio();
-  playSfx('card');
-  document.getElementById('ruleModal').classList.remove('hidden');
+const S=['♠','♥','♦','♣'],PX='dosun26-',BL=[523,659,784,659,587,740,880,740,659,784,988,784,880,784,659,587],BB=[131,0,196,0,147,0,220,0,165,0,247,0,175,196,220,247];
+let pr,id,nm,ih=0,sl=0,rc='',cn=[],hc=null,G=null,ac=null,so=1,bo=1,ls=0,lc=0,bt=null,bs=0,bf=0,ct=null,cdt=null;
+const $=i=>document.getElementById(i);
+function opR(){ua();sfx('c');$('rm').classList.remove('hid')}
+function clR(){sfx('c');$('rm').classList.add('hid')}
+function ua(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();ub()}
+function tgS(){ua();so=!so;document.querySelectorAll('.s-t').forEach(b=>{b.textContent=so?'🔊 SE ON':'🔇 SE OFF';b.classList.toggle('off',!so)});if(so)sfx('c')}
+function tgB(){ua();bo=!bo;document.querySelectorAll('.b-t').forEach(b=>{b.textContent=bo?'🎵 BGM ON':'🔇 BGM OFF';b.classList.toggle('off',!bo)});ub()}
+function ub(){
+  const on=bo&&G&&['MULLIGAN','RPS','PLAY','COUNTER_WAIT'].includes(G.phase),fa=G&&G.phase==='COUNTER_WAIT';
+  if(!on){if(bt){clearInterval(bt);bt=null}return}
+  if(bt&&bf!==fa){clearInterval(bt);bt=null}
+  if(!bt){bf=fa;bt=setInterval(()=>{
+    if(!bo||!ac||ac.state!=='running')return;const t=ac.currentTime,l=BL[bs%16],b=BB[bs%16];
+    if(l){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(l,t);g.gain.setValueAtTime(.03,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.14)}
+    if(b){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(b,t);g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.17)}
+    bs=(bs+1)%16;
+  },bf?135:185)}
 }
-function closeRules(){
-  playSfx('card');
-  document.getElementById('ruleModal').classList.add('hidden');
-}
-
-function unlockAudio(){
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended')audioCtx.resume();
-  updateBgmState();
-}
-function toggleSound(){
-  unlockAudio();
-  soundOn=!soundOn;
-  document.querySelectorAll('.snd-btn').forEach(b=>{
-    b.textContent=soundOn?'🔊 SE ON':'🔇 SE OFF';
-    b.classList.toggle('off',!soundOn);
-  });
-  if(soundOn)playSfx('card');
-}
-function toggleBgm(){
-  unlockAudio();
-  bgmOn=!bgmOn;
-  document.querySelectorAll('.bgm-btn').forEach(b=>{
-    b.textContent=bgmOn?'🎵 BGM ON':'🔇 BGM OFF';
-    b.classList.toggle('off',!bgmOn);
-  });
-  updateBgmState();
-}
-function playBgmStep(){
-  if(!bgmOn||!audioCtx||audioCtx.state!=='running')return;
-  const t=audioCtx.currentTime;
-  const lead=BGM_LEAD[bgmStep%16];
-  const bass=BGM_BASS[bgmStep%16];
-  if(lead){
-    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type='square';o.frequency.setValueAtTime(lead,t);
-    g.gain.setValueAtTime(0.032,t);
-    g.gain.exponentialRampToValueAtTime(0.001,t+0.13);
-    o.connect(g);g.connect(audioCtx.destination);
-    o.start(t);o.stop(t+0.14);
-  }
-  if(bass){
-    const o2=audioCtx.createOscillator(),g2=audioCtx.createGain();
-    o2.type='triangle';o2.frequency.setValueAtTime(bass,t);
-    g2.gain.setValueAtTime(0.06,t);
-    g2.gain.exponentialRampToValueAtTime(0.001,t+0.16);
-    o2.connect(g2);g2.connect(audioCtx.destination);
-    o2.start(t);o2.stop(t+0.17);
-  }
-  bgmStep=(bgmStep+1)%16;
-}
-function updateBgmState(){
-  const activePhases=['MULLIGAN','RPS','PLAY','COUNTER_WAIT'];
-  const shouldPlay=bgmOn&&G&&activePhases.includes(G.phase);
-  const wantFast=G&&G.phase==='COUNTER_WAIT';
-  if(!shouldPlay){
-    if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
-    return;
-  }
-  if(bgmTimer&&bgmFast!==wantFast){
-    clearInterval(bgmTimer);bgmTimer=null;
-  }
-  if(!bgmTimer){
-    bgmFast=wantFast;
-    bgmTimer=setInterval(playBgmStep,bgmFast?135:185);
+function tn(f,e,d,tp='sine',v=.25,dl=0){if(!so)return;ua();const t=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain();o.type=tp;o.frequency.setValueAtTime(f,t);if(e)o.frequency.exponentialRampToValueAtTime(e,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+function sfx(k){if(!so||!k)return;if(k==='c')tn(520,240,.09,'triangle',.22);else if(k==='sp'){tn(587,0,.1,'sine',.2,0);tn(880,0,.18,'sine',.22,.09)}else if(k==='w'){tn(180,140,.16,'sawtooth',.22,0);tn(160,120,.22,'sawtooth',.22,.18)}else if(k==='d'){tn(130,36,.55,'sawtooth',.45,0);tn(90,30,.6,'sine',.5,.02)}else if(k==='ct'){tn(200,45,.45,'sawtooth',.45,0);tn(523,1046,.35,'square',.25,.15)}else if(k==='wn')[523,659,784,1046].forEach((f,i)=>tn(f,0,.22,'triangle',.25,i*.1))}
+function sci(c){if(!c)return;document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');if(navigator.vibrate)navigator.vibrate([180,60,180]);$('cf').className='fl';setTimeout(()=>$('cf').className='hid',360);$('co').className='cutin '+c.k;$('co').innerHTML=`<div class="ci-s">${c.n} の一撃！</div><div class="ci-m">${c.t}</div><div class="ci-b">${c.d}</div>`;setTimeout(()=>{$('co').className='hid';document.body.classList.remove('shake')},1600)}
+window.onload=()=>{const p=new URLSearchParams(location.search).get('room');if(p)$('ri').value=p};
+function gn(){return $('nm').value.trim()||'プレイヤー'}
+function stS(n){nm=gn();ih=1;sl=1;id='h1';const cnms=['CPU赤','CPU青','CPU緑'],pls=[{id,name:nm,hand:[],pts:0,cpu:0}];for(let i=0;i<n;i++)pls.push({id:'c'+i,name:cnms[i],hand:[],pts:0,cpu:1});G={phase:'WAIT',round:1,dir:1,turn:0,deck:[],top:null,suit:null,lastBy:null,players:pls,logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};$('lobby').classList.add('hid');stR(1)}
+function mkR(){nm=gn();ih=1;sl=0;rc=String(Math.floor(1000+Math.random()*9000));$('st').textContent='作成中...';pr=new Peer(PX+rc);pr.on('open',i=>{id=i;G={phase:'WAIT',round:1,dir:1,turn:0,deck:[],top:null,suit:null,lastBy:null,players:[{id,name:nm,hand:[],pts:0,cpu:0}],logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};sw()});pr.on('connection',c=>{c.on('data',d=>hd(c,d));c.on('close',()=>{if(G.phase==='WAIT'){G.players=G.players.filter(p=>p.id!==c.peer);sy()}})});pr.on('error',e=>$('st').textContent='エラー:'+e.type)}
+function jnR(){nm=gn();sl=0;rc=$('ri').value.trim();if(rc.length!==4)return $('st').textContent='4桁番号を入力';$('st').textContent='接続中...';pr=new Peer();pr.on('open',i=>{id=i;hc=pr.connect(PX+rc);hc.on('open',()=>{hc.send({type:'JOIN',name:nm});sw()});hc.on('data',d=>{if(d.type==='STATE'){G=d.state;rd()}});hc.on('close',()=>alert('切断されました'))});pr.on('error',()=>$('st').textContent='部屋が見つかりません')}
+function sw(){$('lobby').classList.add('hid');$('wait').classList.remove('hid');$('dr').textContent=rc;if(ih)$('sbBtn').classList.remove('hid');rd()}
+function cpI(){const u=location.origin+location.pathname+'?room='+rc;navigator.clipboard.writeText(`「どすん！」で遊ぼう！\n${u}\n部屋番号：【${rc}】`).then(()=>alert('招待URLをコピーしました！'))}
+function sa(a){ua();if(ih)hd({peer:id},a);else if(hc)hc.send(a)}
+function ts(k){G.sfx=k;G.sfxId=(G.sfxId||0)+1}
+function tc(k,n,t,d){G.ci={k,n,t,d};G.ciId=(G.ciId||0)+1}
+function sy(){rd();cn.forEach(c=>{if(c.open)c.send({type:'STATE',state:G})});if(sl)sc()}
+function sc(){
+  clearTimeout(ct);clearTimeout(cdt);if(!G||!sl)return;
+  if(G.phase==='MULLIGAN'){const c=G.players.find(p=>p.cpu&&iaf(p.hand)&&!p.md);if(c)ct=setTimeout(()=>hd({peer:c.id},{type:'MULLIGAN',redraw:1}),650);return}
+  if(G.phase==='RPS'){const c=G.players.find(p=>p.cpu&&!G.rps[p.id]);if(c)ct=setTimeout(()=>hd({peer:c.id},{type:'RPS',hand:['G','C','P'][Math.floor(Math.random()*3)]}),400);return}
+  if(G.phase==='COUNTER_WAIT'){const c=G.players.find(p=>p.cpu&&p.id!==G.dosunBy&&hs(p.hand)===G.dosunVal);if(c)cdt=setTimeout(()=>{if(G.phase==='COUNTER_WAIT')hd({peer:c.id},{type:'COUNTER'})},1100);return}
+  if(G.phase==='PLAY'&&G.top){
+    const dc=G.players.find(p=>p.cpu&&G.lastBy!==p.id&&hs(p.hand)===G.top.v);
+    if(dc){cdt=setTimeout(()=>{if(G.phase==='PLAY'&&G.lastBy!==dc.id&&hs(dc.hand)===G.top.v)hd({peer:dc.id},{type:'DOSUN'})},1100);return}
+    const cur=G.players[G.turn];
+    if(cur&&cur.cpu)ct=setTimeout(()=>{
+      if(G.phase!=='PLAY'||G.players[G.turn].id!==cur.id)return;
+      const pl=[];cur.hand.forEach((c,i)=>{if(cp(c,G.top,G.suit))pl.push({c,i})});
+      const sm=hs(cur.hand),mp=cur.hand.length>=8&&pl.length>0;
+      if(!mp&&(pl.length===0||(sm<=8&&cur.hand.length<=3&&Math.random()<.35)))return hd({peer:cur.id},{type:'DRAW'});
+      pl.sort((a,b)=>{const ra=sm-a.c.v,rb=sm-b.c.v;return((ra>=1&&ra<=13)?Math.abs(7-ra):100+ra)-((rb>=1&&rb<=13)?Math.abs(7-rb):100+rb)});
+      const pk=pl[0];
+      if(pk.c.v===8){const cnt={'♠':0,'♥':0,'♦':0,'♣':0};cur.hand.forEach((c,i)=>{if(i!==pk.i)cnt[c.s]++});hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:S.slice().sort((a,b)=>cnt[b]-cnt[a])[0]})}
+      else hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i});
+    },900);
   }
 }
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
-  else if(!document.hidden)updateBgmState();
-});
-
-function tone(freq,endFreq,dur,type='sine',vol=0.25,delay=0){
-  if(!soundOn)return;
-  unlockAudio();
-  const t=audioCtx.currentTime+delay;
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type=type;o.frequency.setValueAtTime(freq,t);
-  if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,t+dur);
-  g.gain.setValueAtTime(vol,t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g);g.connect(audioCtx.destination);
-  o.start(t);o.stop(t+dur);
+function mdk(){let d=[];for(let s of S)for(let v=1;v<=13;v++)d.push({s,v});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+const lb=v=>v===1?'A':v===11?'J':v===12?'Q':v===13?'K':v,hs=h=>h.reduce((a,c)=>a+c.v,0),iaf=h=>h.length===3&&h.every(c=>c.v>=11),cp=(c,t,s)=>t&&(c.v===8||c.s===s||c.v===t.v),hp=(h,t,s)=>h.some(c=>cp(c,t,s));
+function al(m){G.logs.unshift(m);if(G.logs.length>20)G.logs.pop()}
+function hSt(){if(G.players.length<2||G.players.length>4)return alert('2〜4人で開始');stR(1)}
+function stR(nr){G.deck=mdk();G.dir=1;G.top=null;G.suit=null;G.lastBy=null;G.dosunBy=null;G.dosunVal=null;G.isOpening=0;G.rps={};G.players.forEach(p=>{p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];p.md=0});if(G.players.some(p=>iaf(p.hand))){G.phase='MULLIGAN';G.nextRps=nr;al(`R${G.round}: マリガン確認`)}else if(nr){G.phase='RPS';al(`R${G.round}: じゃんけん！`)}else{const i=G.players.findIndex(p=>p.id===G.loserId);G.turn=i>=0?i:0;flp()}ts('c');sy()}
+function flp(){G.phase='PLAY';G.top=G.deck.pop();G.suit=G.top.s;G.lastBy='DECK';G.isOpening=1;al(`最初の1枚は ${G.top.s}${lb(G.top.v)}！開幕どすん判定！`);ts('sp')}
+function hd(c,d){
+  const pi=c.peer;
+  if(d.type==='JOIN'){if(G.phase!=='WAIT'||G.players.length>=4)return;if(!cn.includes(c))cn.push(c);if(!G.players.some(p=>p.id===pi))G.players.push({id:pi,name:d.name,hand:[],pts:0,cpu:0});ts('sp');return sy()}
+  const ix=G.players.findIndex(p=>p.id===pi);if(ix<0)return;const p=G.players[ix];
+  if(d.type==='MULLIGAN'&&G.phase==='MULLIGAN'){if(d.redraw&&iaf(p.hand)){G.deck.push(...p.hand);G.deck.sort(()=>Math.random()-.5);p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];al(`${p.name} が引き直し`);ts('c')}p.md=1;if(G.players.every(x=>!iaf(x.hand)||x.md)){if(G.nextRps){G.phase='RPS';al('じゃんけん！')}else{const i=G.players.findIndex(x=>x.id===G.loserId);G.turn=i>=0?i:0;flp()}}return sy()}
+  if(d.type==='RPS'&&G.phase==='RPS'){G.rps[pi]=d.hand;if(Object.keys(G.rps).length===G.players.length){const u=[...new Set(Object.values(G.rps))];if(u.length===2){const w=(u.includes('G')&&u.includes('C'))?'G':(u.includes('C')&&u.includes('P'))?'C':'P',wi=G.players.findIndex(x=>G.rps[x.id]===w);G.turn=wi;al(`勝者:${G.players[wi].name} から開始`);flp()}else{G.rps={};al('あいこ！');ts('w')}}return sy()}
+  if(d.type==='PLAY_CARD'&&G.phase==='PLAY'&&G.turn===ix){const cd=p.hand[d.idx];if(!cd||!cp(cd,G.top,G.suit))return;p.hand.splice(d.idx,1);G.top=cd;G.suit=cd.v===8?(d.newSuit||cd.s):cd.s;G.lastBy=pi;G.isOpening=0;al(`${p.name}: ${cd.s}${lb(cd.v)}`+(cd.v===8?`(${G.suit})`:''));let st=1,sn=[2,8,11,12].includes(cd.v)?'sp':'c';if(cd.v===11&&G.players.length>=3){G.dir*=-1;al('リバース！')}if(cd.v===12){st=2;al('スキップ！')}G.turn=(G.turn+G.dir*st+G.players.length*4)%G.players.length;if(cd.v===2){const tg=G.players[G.turn];for(let i=0;i<2;i++){if(!G.deck.length)G.deck=mdk();tg.hand.push(G.deck.pop())}al(`${tg.name} が2枚引いた！`);if(tg.hand.length>=8)sn='w'}ts(sn);return sy()}
+  if(d.type==='DRAW'&&G.phase==='PLAY'&&G.turn===ix){if(p.hand.length>=8&&hp(p.hand,G.top,G.suit))return;if(!G.deck.length)G.deck=mdk();p.hand.push(G.deck.pop());al(`${p.name} が1枚引いた`+(p.hand.length===8?'(手札公開!)':''));ts(p.hand.length>=8?'w':'c');G.turn=(G.turn+G.dir+G.players.length)%G.players.length;return sy()}
+  if(d.type==='DOSUN'&&G.phase==='PLAY'){if(G.lastBy===pi||hs(p.hand)!==G.top.v)return;G.phase='COUNTER_WAIT';G.dosunBy=pi;G.dosunVal=G.top.v;al(`🔥 ${p.name}「どすん！」宣言！`);ts('d');tc('dosun',p.name,G.isOpening?'開幕どすん！！':'どすん！！',`場札「${lb(G.top.v)}」と一致！`);sy();setTimeout(()=>{if(G.phase==='COUNTER_WAIT')fin(null)},4500);return}
+  if(d.type==='COUNTER'&&G.phase==='COUNTER_WAIT'&&pi!==G.dosunBy&&hs(p.hand)===G.dosunVal)fin(pi);
 }
-function playSfx(kind){
-  if(!soundOn||!kind)return;
-  if(kind==='card'){tone(520,240,0.09,'triangle',0.22);}
-  else if(kind==='special'){tone(587,null,0.1,'sine',0.2,0);tone(880,null,0.18,'sine',0.22,0.09);}
-  else if(kind==='warn'){tone(180,140,0.16,'sawtooth',0.22,0);tone(160,120,0.22,'sawtooth',0.22,0.18);}
-  else if(kind==='dosun'){tone(130,36,0.55,'sawtooth',0.45,0);tone(90,30,0.6,'sine',0.5,0.02);tone(660,880,0.25,'square',0.15,0.12);}
-  else if(kind==='counter'){tone(200,45,0.45,'sawtooth',0.45,0);tone(523,1046,0.35,'square',0.25,0.15);tone(784,1318,0.4,'square',0.25,0.3);}
-  else if(kind==='win'){[523,659,784,1046].forEach((f,i)=>tone(f,null,0.22,'triangle',0.25,i*0.1));}
+function fin(ci){
+  G.phase='RESULT';const w=G.players.find(p=>p.id===(ci||G.dosunBy));
+  if(ci){const v=G.players.find(p=>p.id===G.dosunBy);w.pts+=200;v.pts-=200;G.loserId=v.id;G.nextNeedRps=0;G.resText=`⚡ ${w.name} のどすん返し！！(+200pt)\n次は ${v.name} から`;ts('ct');tc('counter',w.name,'⚡ どすん返し！！','ポイント2倍（+200pt）！')}
+  else if(G.isOpening){G.players.forEach(p=>{if(p.id!==w.id){p.pts-=100;w.pts+=100}});G.loserId=null;G.nextNeedRps=1;G.resText=`🎉 ${w.name} の開幕どすん！！全員から100pt！\n次はじゃんけん`;ts('wn')}
+  else{const v=G.players.find(p=>p.id===G.lastBy);w.pts+=100;v.pts-=100;G.loserId=v.id;G.nextNeedRps=0;G.resText=`🔥 ${w.name} のどすん！勝利(+100pt)\n次は ${v.name} から`;ts('wn')}
+  al(G.resText.replace('\n',' / '));sy();
 }
-
-function showCutinEffect(c){
-  if(!c)return;
-  document.body.classList.remove('shake');
-  void document.body.offsetWidth;
-  document.body.classList.add('shake');
-  if(navigator.vibrate)navigator.vibrate(c.kind==='counter'?[120,60,220]:[200,60,120]);
-
-  const fl=document.getElementById('cutinFlash');
-  fl.className='cutin-flash';
-  setTimeout(()=>fl.className='hidden',380);
-
-  const ov=document.getElementById('cutinOverlay');
-  ov.className=`cutin ${c.kind}`;
-  ov.innerHTML=`
-    <div class="cutin-sub">${c.name} の一撃！</div>
-    <div class="cutin-main">${c.title}</div>
-    <div class="cutin-badge">${c.detail}</div>`;
-  setTimeout(()=>{
-    ov.className='hidden';
-    document.body.classList.remove('shake');
-  },1650);
+function rd(){
+  if(!G)return;ub();if(G.sfxId&&G.sfxId!==ls){ls=G.sfxId;sfx(G.sfx)}if(G.ciId&&G.ciId!==lc){lc=G.ciId;sci(G.ci)}
+  if(G.phase==='WAIT'){$('ml').innerHTML=G.players.map((p,i)=>`<div class="pc" style="margin-bottom:5px">${i===0?'👑':'👤'} <b>${p.name}</b></div>`).join('');$('wm').textContent=G.players.length<2?'あと1人以上で開始可':'準備OK！';return}
+  $('wait').classList.add('hid');$('game').classList.remove('hid');$('rb').textContent='R'+G.round;$('db').textContent=G.dir===1?'↻':'↺';$('dk').textContent='山:'+G.deck.length;
+  const me=G.players.find(p=>p.id===id),mi=G.players.findIndex(p=>p.id===id),mt=G.phase==='PLAY'&&G.turn===mi;
+  $('pa').innerHTML=G.players.map((p,i)=>{const ex=p.hand.length>=8;let oh=ex?`<div style="color:#fca5a5;font-weight:700;margin-top:2px">👁️公開(計:${hs(p.hand)})</div><div class="oc">${p.hand.map(c=>`<span class="mc ${c.s==='♥'||c.s==='♦'?'red':''}">${c.s}${lb(c.v)}</span>`).join('')}</div>`:'';return `<div class="pc ${G.turn===i&&G.phase==='PLAY'?'turn':''} ${ex?'exp':''}"><div><b>${p.cpu?'🤖':''}${p.name}</b></div><div>${p.hand.length}枚 / <b>${p.pts}pt</b></div>${oh}</div>`}).join('');
+  if(G.top){$('tc').innerHTML=`<div class="cd ${G.top.s==='♥'||G.top.s==='♦'?'red':''}"><div>${G.top.s}</div><div style="font-size:22px">${lb(G.top.v)}</div></div>`;$('so').textContent=G.top.v===8?`指定:${G.suit}`:''}
+  $('ti').textContent=G.phase==='PLAY'?`${G.players[G.turn].name} の番`:G.phase;
+  const sm=hs(me.hand),meEx=me.hand.length>=8,mp=mt&&meEx&&hp(me.hand,G.top,G.suit);
+  $('hl').textContent=meEx?'手札(👁️公開中)':'あなたの手札';$('sm').textContent=`合計:${sm}`+(sm>=1&&sm<=13?' 🔥どすん圏内':'');
+  $('fw').classList.toggle('hid',!mp);$('dsB').classList.toggle('hid',!(G.phase==='PLAY'&&G.top&&G.lastBy!==id&&sm===G.top.v));$('ctB').classList.toggle('hid',!(G.phase==='COUNTER_WAIT'&&G.dosunBy!==id&&sm===G.dosunVal));$('drB').classList.toggle('hid',!mt||mp);
+  $('ha').innerHTML=me.hand.map((c,i)=>{const ok=mt&&cp(c,G.top,G.suit);return `<div class="cd ${c.s==='♥'||c.s==='♦'?'red':''} ${ok?'ok':''}" onclick="${ok?`ck(${i})`:''}"><div>${c.s}</div><div style="font-size:22px">${lb(c.v)}</div></div>`}).join('');
+  $('la').innerHTML=G.logs.map(l=>`<div>・${l}</div>`).join('');
+  const m=$('md'),mb=$('mb');m.classList.add('hid');
+  if(G.phase==='MULLIGAN'&&iaf(me.hand)&&!me.md){m.classList.remove('hid');mb.innerHTML=`<h3>開幕マリガン</h3><p style="font-size:13px;margin:8px 0">絵札3枚です。引き直しますか？</p><button class="bp" onclick="sa({type:'MULLIGAN',redraw:1})">引き直す</button><button class="bs" onclick="sa({type:'MULLIGAN',redraw:0})">そのまま</button>`}
+  else if(G.phase==='RPS'&&!G.rps[id]){m.classList.remove('hid');mb.innerHTML=`<h3>先攻じゃんけん</h3><div class="row" style="margin-top:8px"><button class="bp" onclick="sa({type:'RPS',hand:'G'})">✊</button><button class="bp" onclick="sa({type:'RPS',hand:'C'})">✌️</button><button class="bp" onclick="sa({type:'RPS',hand:'P'})">✋</button></div>`}
+  else if(G.phase==='RESULT'){m.classList.remove('hid');mb.innerHTML=`<h3>ラウンド終了！</h3><p style="white-space:pre-line;font-size:14px;margin:10px 0">${G.resText}</p>`+(ih?`<button class="bp" onclick="G.round++;stR(G.nextNeedRps)">次のラウンドへ</button>`:`<p style="font-size:12px;color:#94a3b8">ホスト待ち...</p>`)}
 }
-
-window.onload=()=>{
-  const p=new URLSearchParams(location.search).get('room');
-  if(p)document.getElementById('roomInput').value=p;
-};
-document.addEventListener('pointerdown',unlockAudio,{once:true});
-
-function setStatus(m){document.getElementById('statusMsg').textContent=m;}
-function getName(){return document.getElementById('nameInput').value.trim()||'プレイヤー';}
-
-function createRoom(){
-  myName=getName();isHost=true;
-  roomCode=String(Math.floor(1000+Math.random()*9000));
-  setStatus('部屋を作成中...');
-  peer=new Peer(PREFIX+roomCode);
-  peer.on('open',id=>{
-    myId=id;
-    G={phase:'WAIT',round:1,dir:1,turn:0,deck:[],top:null,suit:null,lastBy:null,
-       players:[{id:myId,name:myName,hand:[],pts:0}],logs:[],loserId:null,
-       dosunBy:null,dosunVal:null,isOpening:false,rps:{},sfx:null,sfxId:0,cutin:null,cutinId:0};
-    showWait();
-  });
-  peer.on('connection',c=>{
-    c.on('data',d=>handleHostData(c,d));
-    c.on('close',()=>{
-      if(G.phase==='WAIT'){G.players=G.players.filter(p=>p.id!==c.peer);sync();}
-    });
-  });
-  peer.on('error',e=>setStatus('接続エラー: 再度お試しください ('+e.type+')'));
-}
-
-function joinRoom(){
-  myName=getName();
-  roomCode=document.getElementById('roomInput').value.trim();
-  if(roomCode.length!==4)return setStatus('4桁の部屋番号を入力してください');
-  setStatus('部屋に接続中...');
-  peer=new Peer();
-  peer.on('open',id=>{
-    myId=id;
-    hostConn=peer.connect(PREFIX+roomCode);
-    hostConn.on('open',()=>{
-      hostConn.send({type:'JOIN',name:myName});
-      showWait();
-    });
-    hostConn.on('data',d=>{if(d.type==='STATE'){G=d.state;render();}});
-    hostConn.on('close',()=>alert('ホストとの接続が切れました'));
-  });
-  peer.on('error',()=>setStatus('部屋が見つかりません。番号を確認してください'));
-}
-
-function showWait(){
-  document.getElementById('lobby').classList.add('hidden');
-  document.getElementById('waitRoom').classList.remove('hidden');
-  document.getElementById('dispRoom').textContent=roomCode;
-  if(isHost)document.getElementById('startBtn').classList.remove('hidden');
-  render();
-}
-
-function copyInvite(){
-  const url=location.origin+location.pathname+'?room='+roomCode;
-  const txt=`オリジナルカードゲーム「どすん！」で遊ぼう！\n▼ここからすぐ参加\n${url}\n部屋番号：【${roomCode}】`;
-  navigator.clipboard.writeText(txt).then(()=>alert('招待文とURLをコピーしました！LINE等に貼り付けて送ってください。'));
-}
-
-function sendAction(act){
-  unlockAudio();
-  if(isHost)handleHostData({peer:myId},act);
-  else if(hostConn)hostConn.send(act);
-}
-
-function triggerSfx(kind){
-  G.sfx=kind;G.sfxId=(G.sfxId||0)+1;
-}
-function triggerCutin(kind,name,title,detail){
-  G.cutin={kind,name,title,detail};
-  G.cutinId=(G.cutinId||0)+1;
-}
-
-function sync(){
-  render();
-  conns.forEach(c=>{if(c.open)c.send({type:'STATE',state:G});});
-}
-
-function makeDeck(){
-  let d=[];
-  for(let s of SUITS)for(let v=1;v<=13;v++)d.push({s,v});
-  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
-  return d;
-}
-function label(v){return v===1?'A':v===11?'J':v===12?'Q':v===13?'K':v;}
-function handSum(h){return h.reduce((a,c)=>a+c.v,0);}
-function isAllFace(h){return h.length===3&&h.every(c=>
+function ck(i){const me=G.players.find(p=>p.id===id);if(me.hand[i].v===8){$('md').classList.remove('hid');$('mb').innerHTML=`<h3>色替え指定</h3><div class="sg">`+S.map(s=>`<button class="bp" onclick="$('md').classList.add('hid');sa({type:'PLAY_CARD',idx:${i},newSuit:'${s}'})">${s}</button>`).join('')+`</div>`}else sa({type:'PLAY_CARD',idx:i})}
+</script>
+</body>
+</html>
