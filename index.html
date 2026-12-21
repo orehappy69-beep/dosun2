@@ -37,8 +37,10 @@ button:active{transform:scale(.98)}
 .pls{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
 .pc{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:7px;font-size:12px}
 .pc.turn{border-color:#fbbf24;background:#1e1b18}.pc.exp{border-color:#ef4444;background:#2a1215}
+.bk-row{display:flex;align-items:center;margin-top:5px;padding-left:6px;min-height:28px;flex-wrap:wrap}
+.bk{width:19px;height:27px;border-radius:3px;border:1.5px solid #f8fafc;background:repeating-linear-gradient(45deg,#dc2626,#dc2626 3px,#991b1b 3px,#991b1b 6px);margin-left:-6px;box-shadow:0 2px 4px rgba(0,0,0,.6);flex-shrink:0}
 .oc{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;padding-top:4px;border-top:1px dashed #7f1d1d}
-.mc{background:#fff;color:#0f172a;border-radius:4px;padding:1px 4px;font-size:11px;font-weight:800}.mc.red{color:#dc2626}
+.mc{background:#fff;color:#0f172a;border-radius:4px;padding:2px 4px;font-size:11px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.5)}.mc.red{color:#dc2626}
 .wb{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:8px;padding:7px;font-size:12px;font-weight:700;text-align:center;margin-bottom:7px}
 .fld{background:#064e3b;border:3px solid #047857;border-radius:14px;padding:14px;text-align:center;margin-bottom:10px}
 .cd{display:inline-flex;flex-direction:column;justify-content:space-between;width:62px;height:88px;background:#fff;color:#0f172a;border-radius:8px;padding:5px;font-weight:800;font-size:17px;user-select:none;margin:3px}
@@ -191,7 +193,13 @@ function rd(){
   if(G.phase==='WAIT'){$('ml').innerHTML=G.players.map((p,i)=>`<div class="pc" style="margin-bottom:5px">${i===0?'👑':'👤'} <b>${p.name}</b></div>`).join('');$('wm').textContent=G.players.length<2?'あと1人以上で開始可':'準備OK！';return}
   $('wait').classList.add('hid');$('game').classList.remove('hid');$('rb').textContent='R'+G.round;$('db').textContent=G.dir===1?'↻':'↺';$('dk').textContent='山:'+G.deck.length;
   const me=G.players.find(p=>p.id===id),mi=G.players.findIndex(p=>p.id===id),mt=G.phase==='PLAY'&&G.turn===mi;
-  $('pa').innerHTML=G.players.map((p,i)=>{const ex=p.hand.length>=8;let oh=ex?`<div style="color:#fca5a5;font-weight:700;margin-top:2px">👁️公開(計:${hs(p.hand)})</div><div class="oc">${p.hand.map(c=>`<span class="mc ${c.s==='♥'||c.s==='♦'?'red':''}">${c.s}${lb(c.v)}</span>`).join('')}</div>`:'';return `<div class="pc ${G.turn===i&&G.phase==='PLAY'?'turn':''} ${ex?'exp':''}"><div><b>${p.cpu?'🤖':''}${p.name}</b></div><div>${p.hand.length}枚 / <b>${p.pts}pt</b></div>${oh}</div>`}).join('');
+  $('pa').innerHTML=G.players.map((p,i)=>{
+    const ex=p.hand.length>=8;
+    const cardsView=ex
+      ?`<div style="color:#fca5a5;font-weight:700;margin-top:3px">👁️公開中(計:${hs(p.hand)})</div><div class="oc">${p.hand.map(c=>`<span class="mc ${c.s==='♥'||c.s==='♦'?'red':''}">${c.s}${lb(c.v)}</span>`).join('')}</div>`
+      :`<div class="bk-row">${Array(p.hand.length).fill('<span class="bk"></span>').join('')}</div>`;
+    return `<div class="pc ${G.turn===i&&G.phase==='PLAY'?'turn':''} ${ex?'exp':''}"><div style="display:flex;justify-content:space-between"><b>${p.cpu?'🤖':''}${p.name}</b><span><b>${p.pts}pt</b> (${p.hand.length}枚)</span></div>${cardsView}</div>`;
+  }).join('');
   if(G.top){$('tc').innerHTML=`<div class="cd ${G.top.s==='♥'||G.top.s==='♦'?'red':''}"><div>${G.top.s}</div><div style="font-size:22px">${lb(G.top.v)}</div></div>`;$('so').textContent=G.top.v===8?`指定:${G.suit}`:''}
   $('ti').textContent=G.phase==='PLAY'?`${G.players[G.turn].name} の番`:G.phase;
   const sm=hs(me.hand),meEx=me.hand.length>=8,mp=mt&&meEx&&hp(me.hand,G.top,G.suit);
