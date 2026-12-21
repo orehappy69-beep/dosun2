@@ -26,6 +26,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .players{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
 .p-card{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:8px;font-size:12px}
 .p-card.turn{border-color:#fbbf24;background:#1e1b18}
+.p-card.exposed{border-color:#ef4444;background:#2a1215}
+.open-cards{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;padding-top:5px;border-top:1px dashed #7f1d1d}
+.mini-card{background:#fff;color:#0f172a;border-radius:4px;padding:1px 4px;font-size:11px;font-weight:800}
+.mini-card.red{color:#dc2626}
+.warn-banner{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:8px;padding:8px;font-size:12px;font-weight:700;text-align:center;margin-bottom:8px}
 .field{background:#064e3b;border:3px solid #047857;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px;position:relative}
 .card{display:inline-flex;flex-direction:column;justify-content:space-between;width:64px;height:92px;background:#fff;color:#0f172a;border-radius:8px;padding:6px;font-weight:800;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,.4);user-select:none;vertical-align:middle;margin:4px}
 .card.red{color:#dc2626}
@@ -76,13 +81,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
   </div>
 
   <div id="actionArea">
+    <div id="forcePlayWarn" class="warn-banner hidden">⚠️ 手札8枚以上（手札公開中）！出せるカードがあるため必ず1枚出してください</div>
     <button id="dosunBtn" class="btn-r hidden" onclick="sendAction({type:'DOSUN'})">🔥 どすん！！宣言（勝利）</button>
     <button id="counterBtn" class="btn-r hidden" onclick="sendAction({type:'COUNTER'})">⚡ どすん返し！！（ポイント2倍）</button>
     <button id="drawBtn" class="btn-b hidden" onclick="sendAction({type:'DRAW'})">山札から1枚引く</button>
   </div>
 
   <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8">
-    <span>あなたの手札</span>
+    <span id="myHandLabel">あなたの手札</span>
     <span id="sumBadge" style="color:#fbbf24;font-weight:700">合計: 0</span>
   </div>
   <div id="handArea" class="hand"></div>
@@ -178,6 +184,8 @@ function makeDeck(){
 function label(v){return v===1?'A':v===11?'J':v===12?'Q':v===13?'K':v;}
 function handSum(h){return h.reduce((a,c)=>a+c.v,0);}
 function isAllFace(h){return h.length===3&&h.every(c=>c.v>=11);}
+function canPlayCard(c,top,suit){return top&&(c.v===8||c.s===suit||c.v===top.v);}
+function hasPlayable(h,top,suit){return h.some(c=>canPlayCard(c,top,suit));}
 function addLog(m){G.logs.unshift(m);if(G.logs.length>20)G.logs.pop();}
 
 function hostStartMatch(){
@@ -253,13 +261,11 @@ function handleHostData(conn,d){
 
   if(d.type==='PLAY_CARD'&&G.phase==='PLAY'&&G.turn===pIdx){
     const c=p.hand[d.idx];
-    if(!c)return;
-    const ok=c.v===8||c.s===G.suit||c.v===G.top.v;
-    if(!ok)return;
+    if(!c||!canPlayCard(c,G.top,G.suit))return;
     p.hand.splice(d.idx,1);
     G.top=c;G.suit=c.v===8?(d.newSuit||c.s):c.s;
     G.lastBy=pid;G.isOpening=false;
-    addLog(`${p.name} が ${c.s}${label(c.v)} を出した`+(c.v===8?`（指定:${G.suit}）`:''));
+    addLog(`${p.name} が ${c.s}${label(c.v)} を出した`+(c.v===8?`（指定:${G.suit}）`:'')+(p.hand.length===7?'（7枚になり手札非公開へ）':''));
 
     let step=1;
     if(c.v===11&&G.players.length>=3){G.dir*=-1;addLog('リバース！反対回り！');}
@@ -268,15 +274,17 @@ function handleHostData(conn,d){
     if(c.v===2){
       const tgt=G.players[G.turn];
       for(let i=0;i<2;i++){if(!G.deck.length)G.deck=makeDeck();tgt.hand.push(G.deck.pop());}
-      addLog(`ツードロー！${tgt.name} が2枚引いた！`);
+      addLog(`ツードロー！${tgt.name} が2枚引いた！`+(tgt.hand.length>=8?`（${tgt.hand.length}枚で手札公開！）`:''));
     }
     return sync();
   }
 
   if(d.type==='DRAW'&&G.phase==='PLAY'&&G.turn===pIdx){
+    // 8枚以上で出せるカードがある場合は引くのを禁止（強制出し）
+    if(p.hand.length>=8&&hasPlayable(p.hand,G.top,G.suit))return;
     if(!G.deck.length)G.deck=makeDeck();
     p.hand.push(G.deck.pop());
-    addLog(`${p.name} が山札から1枚引いた`);
+    addLog(`${p.name} が山札から1枚引いた`+(p.hand.length===8?'（8枚になり手札公開！）':''));
     G.turn=(G.turn+G.dir+G.players.length)%G.players.length;
     return sync();
   }
@@ -336,11 +344,24 @@ function render(){
   const myIdx=G.players.findIndex(p=>p.id===myId);
   const isMyTurn=G.phase==='PLAY'&&G.turn===myIdx;
 
-  document.getElementById('playersArea').innerHTML=G.players.map((p,i)=>`
-    <div class="p-card ${G.turn===i&&G.phase==='PLAY'?'turn':''}">
-      <div style="font-weight:700">${p.name} ${p.id===myId?'(自分)':''}</div>
-      <div>手札: ${p.hand.length}枚 / <strong>${p.pts}pt</strong></div>
-    </div>`).join('');
+  document.getElementById('playersArea').innerHTML=G.players.map((p,i)=>{
+    const exposed=p.hand.length>=8;
+    const pSum=handSum(p.hand);
+    let openHtml='';
+    if(exposed){
+      const cardsHtml=p.hand.map(c=>{
+        const red=c.s==='♥'||c.s==='♦';
+        return `<span class="mini-card ${red?'red':''}">${c.s}${label(c.v)}</span>`;
+      }).join('');
+      openHtml=`<div style="color:#fca5a5;font-weight:700;margin-top:3px">👁️ 手札公開中（合計:${pSum}）</div><div class="open-cards">${cardsHtml}</div>`;
+    }
+    return `
+      <div class="p-card ${G.turn===i&&G.phase==='PLAY'?'turn':''} ${exposed?'exposed':''}">
+        <div style="font-weight:700">${p.name} ${p.id===myId?'(自分)':''}</div>
+        <div>手札: <strong>${p.hand.length}枚</strong> / <strong>${p.pts}pt</strong></div>
+        ${openHtml}
+      </div>`;
+  }).join('');
 
   if(G.top){
     const red=G.top.s==='♥'||G.top.s==='♦';
@@ -350,16 +371,21 @@ function render(){
   document.getElementById('turnInfo').textContent=G.phase==='PLAY'?`${G.players[G.turn].name} のターン`:G.phase;
 
   const sum=handSum(me.hand);
+  const myExposed=me.hand.length>=8;
+  const mustPlay=isMyTurn&&myExposed&&hasPlayable(me.hand,G.top,G.suit);
+
+  document.getElementById('myHandLabel').textContent=myExposed?'あなたの手札（👁️8枚以上のため公開中）':'あなたの手札';
   document.getElementById('sumBadge').textContent=`合計: ${sum}`+(sum>=1&&sum<=13?' 🔥どすん圏内':'');
 
   const canDosun=G.phase==='PLAY'&&G.top&&G.lastBy!==myId&&sum===G.top.v;
   const canCounter=G.phase==='COUNTER_WAIT'&&G.dosunBy!==myId&&sum===G.dosunVal;
+  document.getElementById('forcePlayWarn').classList.toggle('hidden',!mustPlay);
   document.getElementById('dosunBtn').classList.toggle('hidden',!canDosun);
   document.getElementById('counterBtn').classList.toggle('hidden',!canCounter);
-  document.getElementById('drawBtn').classList.toggle('hidden',!isMyTurn);
+  document.getElementById('drawBtn').classList.toggle('hidden',!isMyTurn||mustPlay);
 
   document.getElementById('handArea').innerHTML=me.hand.map((c,i)=>{
-    const ok=isMyTurn&&G.top&&(c.v===8||c.s===G.suit||c.v===G.top.v);
+    const ok=isMyTurn&&canPlayCard(c,G.top,G.suit);
     const red=c.s==='♥'||c.s==='♦';
     return `<div class="card ${red?'red':''} ${ok?'playable':''}" onclick="${ok?`onCardClick(${i})`:''}"><div>${c.s}</div><div style="font-size:24px">${label(c.v)}</div></div>`;
   }).join('');
