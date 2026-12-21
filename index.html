@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>どすん！ - オンライン対戦カードゲーム</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#0f172a;color:#f8fafc;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px}
+.box{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;width:100%;max-width:480px;margin:auto;box-shadow:0 10px 25px rgba(0,0,0,.4)}
+h1{text-align:center;font-size:28px;color:#fbbf24;margin-bottom:4px;letter-spacing:2px}
+.sub{text-align:center;font-size:12px;color:#94a3b8;margin-bottom:16px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px;margin-bottom:10px}
+button{width:100%;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px;transition:.15s}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn-p{background:#f59e0b;color:#0f172a}
+.btn-b{background:#3b82f6;color:#fff}
+.btn-g{background:#10b981;color:#0f172a}
+.btn-r{background:#ef4444;color:#fff;animation:pulse 1s infinite}
+.btn-s{background:#334155;color:#e2e8f0}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.row{display:flex;gap:8px}
+.badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#334155}
+.players{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.p-card{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:8px;font-size:12px}
+.p-card.turn{border-color:#fbbf24;background:#1e1b18}
+.field{background:#064e3b;border:3px solid #047857;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px;position:relative}
+.card{display:inline-flex;flex-direction:column;justify-content:space-between;width:64px;height:92px;background:#fff;color:#0f172a;border-radius:8px;padding:6px;font-weight:800;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,.4);user-select:none;vertical-align:middle;margin:4px}
+.card.red{color:#dc2626}
+.card.playable{outline:3px solid #fbbf24;transform:translateY(-6px);cursor:pointer}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:104px;margin:8px 0}
+.log{background:#0f172a;border-radius:8px;padding:8px;font-size:12px;color:#cbd5e1;height:68px;overflow-y:auto;margin-bottom:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.hidden{display:none!important}
+.suit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div id="lobby" class="box">
+  <h1>どすん！</h1>
+  <p class="sub">2〜4人オンライン通信対戦（外部登録不要P2P版）</p>
+  <input id="nameInput" placeholder="あなたの名前（例：こーき）" maxlength="10">
+  <button class="btn-p" onclick="createRoom()">部屋を作る（ホスト）</button>
+  <div style="text-align:center;font-size:12px;color:#64748b;margin:6px 0">または招待された部屋に入る</div>
+  <div class="row">
+    <input id="roomInput" placeholder="4桁の番号" maxlength="4" style="margin:0;text-align:center;letter-spacing:4px">
+    <button class="btn-b" onclick="joinRoom()" style="margin:0;width:45%">参加</button>
+  </div>
+  <p id="statusMsg" style="font-size:12px;color:#fbbf24;text-align:center;margin-top:10px"></p>
+</div>
+
+<div id="waitRoom" class="box hidden">
+  <h1>待機室</h1>
+  <p class="sub">部屋番号: <strong id="dispRoom" style="font-size:22px;color:#fbbf24;letter-spacing:3px"></strong></p>
+  <div id="memberList" style="margin-bottom:12px"></div>
+  <button class="btn-g" onclick="copyInvite()">📋 招待文＋URLをコピー</button>
+  <button id="startBtn" class="btn-p hidden" onclick="hostStartMatch()">ゲーム開始（2〜4人）</button>
+  <p id="waitMsg" style="font-size:12px;color:#94a3b8;text-align:center"></p>
+</div>
+
+<div id="game" class="box hidden" style="max-width:540px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <span class="badge" id="roundBadge">Round 1</span>
+    <span class="badge" id="dirBadge">↻ 時計回り</span>
+    <span class="badge" id="deckBadge">山札: 0</span>
+  </div>
+  <div id="playersArea" class="players"></div>
+
+  <div class="field">
+    <div style="font-size:12px;color:#a7f3d0;margin-bottom:4px" id="turnInfo">待機中...</div>
+    <div id="topCardArea"></div>
+    <div id="suitOverride" style="font-size:13px;font-weight:700;color:#fde047;margin-top:4px"></div>
+  </div>
+
+  <div id="actionArea">
+    <button id="dosunBtn" class="btn-r hidden" onclick="sendAction({type:'DOSUN'})">🔥 どすん！！宣言（勝利）</button>
+    <button id="counterBtn" class="btn-r hidden" onclick="sendAction({type:'COUNTER'})">⚡ どすん返し！！（ポイント2倍）</button>
+    <button id="drawBtn" class="btn-b hidden" onclick="sendAction({type:'DRAW'})">山札から1枚引く</button>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8">
+    <span>あなたの手札</span>
+    <span id="sumBadge" style="color:#fbbf24;font-weight:700">合計: 0</span>
+  </div>
+  <div id="handArea" class="hand"></div>
+  <div id="logArea" class="log"></div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="box" style="text-align:center" id="modalBody"></div>
+</div>
+
+<script>
+const SUITS=['♠','♥','♦','♣'],PREFIX='dosun-game-2026-';
+let peer,myId,myName,isHost=false,roomCode='',conns=[],hostConn=null,G=null;
+
+window.onload=()=>{
+  const p=new URLSearchParams(location.search).get('room');
+  if(p)document.getElementById('roomInput').value=p;
+};
+
+function setStatus(m){document.getElementById('statusMsg').textContent=m;}
+function getName(){return document.getElementById('nameInput').value.trim()||'プレイヤー';}
+
+function createRoom(){
+  myName=getName();isHost=true;
+  roomCode=String(Math.floor(1000+Math.random()*9000));
+  setStatus('部屋を作成中...');
+  peer=new Peer(PREFIX+roomCode);
+  peer.on('open',id=>{
+    myId=id;
+    G={phase:'WAIT',round:1,dir:1,turn:0,deck:[],top:null,suit:null,lastBy:null,
+       players:[{id:myId,name:myName,hand:[],pts:0}],logs:[],loserId:null,
+       dosunBy:null,dosunVal:null,isOpening:false,rps:{}};
+    showWait();
+  });
+  peer.on('connection',c=>{
+    c.on('data',d=>handleHostData(c,d));
+    c.on('close',()=>{
+      if(G.phase==='WAIT'){G.players=G.players.filter(p=>p.id!==c.peer);sync();}
+    });
+  });
+  peer.on('error',e=>setStatus('接続エラー: 再度お試しください ('+e.type+')'));
+}
+
+function joinRoom(){
+  myName=getName();
+  roomCode=document.getElementById('roomInput').value.trim();
+  if(roomCode.length!==4)return setStatus('4桁の部屋番号を入力してください');
+  setStatus('部屋に接続中...');
+  peer=new Peer();
+  peer.on('open',id=>{
+    myId=id;
+    hostConn=peer.connect(PREFIX+roomCode);
+    hostConn.on('open',()=>{
+      hostConn.send({type:'JOIN',name:myName});
+      showWait();
+    });
+    hostConn.on('data',d=>{if(d.type==='STATE'){G=d.state;render();}});
+    hostConn.on('close',()=>alert('ホストとの接続が切れました'));
+  });
+  peer.on('error',()=>setStatus('部屋が見つかりません。番号を確認してください'));
+}
+
+function showWait(){
+  document.getElementById('lobby').classList.add('hidden');
+  document.getElementById('waitRoom').classList.remove('hidden');
+  document.getElementById('dispRoom').textContent=roomCode;
+  if(isHost)document.getElementById('startBtn').classList.remove('hidden');
+  render();
+}
+
+function copyInvite(){
+  const url=location.origin+location.pathname+'?room='+roomCode;
+  const txt=`オリジナルカードゲーム「どすん！」で遊ぼう！\n▼ここからすぐ参加\n${url}\n部屋番号：【${roomCode}】`;
+  navigator.clipboard.writeText(txt).then(()=>alert('招待文とURLをコピーしました！LINE等に貼り付けて送ってください。'));
+}
+
+function sendAction(act){
+  if(isHost)handleHostData({peer:myId},act);
+  else if(hostConn)hostConn.send(act);
+}
+
+function sync(){
+  render();
+  conns.forEach(c=>{if(c.open)c.send({type:'STATE',state:G});});
+}
+
+function makeDeck(){
+  let d=[];
+  for(let s of SUITS)for(let v=1;v<=13;v++)d.push({s,v});
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
+  return d;
+}
+function label(v){return v===1?'A':v===11?'J':v===12?'Q':v===13?'K':v;}
+function handSum(h){return h.reduce((a,c)=>a+c.v,0);}
+function isAllFace(h){return h.length===3&&h.every(c=>c.v>=11);}
+function addLog(m){G.logs.unshift(m);if(G.logs.length>20)G.logs.pop();}
+
+function hostStartMatch(){
+  if(G.players.length<2||G.players.length>4)return alert('2〜4人で開始できます');
+  startRound(true);
+}
+
+function startRound(needRps){
+  G.deck=makeDeck();G.dir=1;G.top=null;G.suit=null;G.lastBy=null;
+  G.dosunBy=null;G.dosunVal=null;G.isOpening=false;G.rps={};
+  G.players.forEach(p=>{p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];p.mulliganDone=false;});
+  if(G.players.some(p=>isAllFace(p.hand))){
+    G.phase='MULLIGAN';G.nextRps=needRps;
+    addLog(`Round ${G.round}: 絵札3枚のマリガン確認中`);
+  }else if(needRps){
+    G.phase='RPS';addLog(`Round ${G.round}: じゃんけんで先攻決定！`);
+  }else{
+    const idx=G.players.findIndex(p=>p.id===G.loserId);
+    G.turn=idx>=0?idx:0;
+    flipFirstCard();
+  }
+  sync();
+}
+
+function flipFirstCard(){
+  G.phase='PLAY';
+  G.top=G.deck.pop();G.suit=G.top.s;G.lastBy='DECK';G.isOpening=true;
+  addLog(`最初の1枚は ${G.top.s}${label(G.top.v)}！開幕どすん判定！`);
+}
+
+function handleHostData(conn,d){
+  const pid=conn.peer;
+  if(d.type==='JOIN'){
+    if(G.phase!=='WAIT'||G.players.length>=4)return;
+    if(!conns.includes(conn))conns.push(conn);
+    if(!G.players.some(p=>p.id===pid))G.players.push({id:pid,name:d.name,hand:[],pts:0});
+    return sync();
+  }
+  const pIdx=G.players.findIndex(p=>p.id===pid);
+  if(pIdx<0)return;
+  const p=G.players[pIdx];
+
+  if(d.type==='MULLIGAN'&&G.phase==='MULLIGAN'){
+    if(d.redraw&&isAllFace(p.hand)){
+      G.deck.push(...p.hand);G.deck.sort(()=>Math.random()-.5);
+      p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];
+      addLog(`${p.name} が手札を引き直しました`);
+    }
+    p.mulliganDone=true;
+    if(G.players.every(x=>!isAllFace(x.hand)||x.mulliganDone)){
+      if(G.nextRps){G.phase='RPS';addLog('じゃんけんで先攻決定！');}
+      else{const idx=G.players.findIndex(x=>x.id===G.loserId);G.turn=idx>=0?idx:0;flipFirstCard();}
+    }
+    return sync();
+  }
+
+  if(d.type==='RPS'&&G.phase==='RPS'){
+    G.rps[pid]=d.hand;
+    if(Object.keys(G.rps).length===G.players.length){
+      const hs=Object.values(G.rps);
+      const uniq=[...new Set(hs)];
+      if(uniq.length===2){
+        const win=(uniq.includes('G')&&uniq.includes('C'))?'G':(uniq.includes('C')&&uniq.includes('P'))?'C':'P';
+        const wIdx=G.players.findIndex(x=>G.rps[x.id]===win);
+        G.turn=wIdx;addLog(`じゃんけん勝利：${G.players[wIdx].name} からスタート！`);
+        flipFirstCard();
+      }else{
+        G.rps={};addLog('あいこ！もう一度じゃんけん！');
+      }
+    }
+    return sync();
+  }
+
+  if(d.type==='PLAY_CARD'&&G.phase==='PLAY'&&G.turn===pIdx){
+    const c=p.hand[d.idx];
+    if(!c)return;
+    const ok=c.v===8||c.s===G.suit||c.v===G.top.v;
+    if(!ok)return;
+    p.hand.splice(d.idx,1);
+    G.top=c;G.suit=c.v===8?(d.newSuit||c.s):c.s;
+    G.lastBy=pid;G.isOpening=false;
+    addLog(`${p.name} が ${c.s}${label(c.v)} を出した`+(c.v===8?`（指定:${G.suit}）`:''));
+
+    let step=1;
+    if(c.v===11&&G.players.length>=3){G.dir*=-1;addLog('リバース！反対回り！');}
+    if(c.v===12){step=2;addLog('スキップ！次の人を飛ばす！');}
+    G.turn=(G.turn+G.dir*step+G.players.length*4)%G.players.length;
+    if(c.v===2){
+      const tgt=G.players[G.turn];
+      for(let i=0;i<2;i++){if(!G.deck.length)G.deck=makeDeck();tgt.hand.push(G.deck.pop());}
+      addLog(`ツードロー！${tgt.name} が2枚引いた！`);
+    }
+    return sync();
+  }
+
+  if(d.type==='DRAW'&&G.phase==='PLAY'&&G.turn===pIdx){
+    if(!G.deck.length)G.deck=makeDeck();
+    p.hand.push(G.deck.pop());
+    addLog(`${p.name} が山札から1枚引いた`);
+    G.turn=(G.turn+G.dir+G.players.length)%G.players.length;
+    return sync();
+  }
+
+  if(d.type==='DOSUN'&&G.phase==='PLAY'){
+    if(G.lastBy===pid)return;
+    if(handSum(p.hand)!==G.top.v)return;
+    G.phase='COUNTER_WAIT';G.dosunBy=pid;G.dosunVal=G.top.v;
+    addLog(`🔥 ${p.name} が「どすん！」宣言！どすん返し確認中...`);
+    sync();
+    setTimeout(()=>{if(G.phase==='COUNTER_WAIT')finishDosun(null);},4500);
+    return;
+  }
+
+  if(d.type==='COUNTER'&&G.phase==='COUNTER_WAIT'&&pid!==G.dosunBy){
+    if(handSum(p.hand)!==G.dosunVal)return;
+    finishDosun(pid);
+  }
+}
+
+function finishDosun(counterId){
+  G.phase='RESULT';
+  const winner=G.players.find(p=>p.id===(counterId||G.dosunBy));
+  if(counterId){
+    const victim=G.players.find(p=>p.id===G.dosunBy);
+    winner.pts+=200;victim.pts-=200;G.loserId=victim.id;G.nextNeedRps=false;
+    G.resText=`⚡ ${winner.name} のどすん返し！！（2倍・+200pt）\n次ラウンドは ${victim.name} からスタート`;
+  }else if(G.isOpening){
+    G.players.forEach(p=>{if(p.id!==winner.id){p.pts-=100;winner.pts+=100;}});
+    G.loserId=null;G.nextNeedRps=true;
+    G.resText=`🎉 ${winner.name} の開幕どすん！！全員から100pt総取り！\n次ラウンドはじゃんけんで先攻決定`;
+  }else{
+    const victim=G.players.find(p=>p.id===G.lastBy);
+    winner.pts+=100;victim.pts-=100;G.loserId=victim.id;G.nextNeedRps=false;
+    G.resText=`🔥 ${winner.name} のどすん！勝利！（+100pt）\n次ラウンドは ${victim.name} からスタート`;
+  }
+  addLog(G.resText.replace('\n',' / '));
+  sync();
+}
+
+function render(){
+  if(!G)return;
+  if(G.phase==='WAIT'){
+    document.getElementById('memberList').innerHTML=G.players.map((p,i)=>
+      `<div class="p-card" style="margin-bottom:6px">${i===0?'👑':'👤'} <strong>${p.name}</strong> ${p.id===myId?'(あなた)':''}</div>`
+    ).join('');
+    document.getElementById('waitMsg').textContent=G.players.length<2?'あと1人以上参加すると開始できます（最大4人）':'準備完了！';
+    return;
+  }
+  document.getElementById('waitRoom').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  document.getElementById('roundBadge').textContent='Round '+G.round;
+  document.getElementById('dirBadge').textContent=G.dir===1?'↻ 時計回り':'↺ 反対回り';
+  document.getElementById('deckBadge').textContent='山札: '+G.deck.length;
+
+  const me=G.players.find(p=>p.id===myId);
+  const myIdx=G.players.findIndex(p=>p.id===myId);
+  const isMyTurn=G.phase==='PLAY'&&G.turn===myIdx;
+
+  document.getElementById('playersArea').innerHTML=G.players.map((p,i)=>`
+    <div class="p-card ${G.turn===i&&G.phase==='PLAY'?'turn':''}">
+      <div style="font-weight:700">${p.name} ${p.id===myId?'(自分)':''}</div>
+      <div>手札: ${p.hand.length}枚 / <strong>${p.pts}pt</strong></div>
+    </div>`).join('');
+
+  if(G.top){
+    const red=G.top.s==='♥'||G.top.s==='♦';
+    document.getElementById('topCardArea').innerHTML=`<div class="card ${red?'red':''}"><div>${G.top.s}</div><div style="font-size:24px">${label(G.top.v)}</div></div>`;
+    document.getElementById('suitOverride').textContent=G.top.v===8?`指定クラス: ${G.suit}`:'';
+  }
+  document.getElementById('turnInfo').textContent=G.phase==='PLAY'?`${G.players[G.turn].name} のターン`:G.phase;
+
+  const sum=handSum(me.hand);
+  document.getElementById('sumBadge').textContent=`合計: ${sum}`+(sum>=1&&sum<=13?' 🔥どすん圏内':'');
+
+  const canDosun=G.phase==='PLAY'&&G.top&&G.lastBy!==myId&&sum===G.top.v;
+  const canCounter=G.phase==='COUNTER_WAIT'&&G.dosunBy!==myId&&sum===G.dosunVal;
+  document.getElementById('dosunBtn').classList.toggle('hidden',!canDosun);
+  document.getElementById('counterBtn').classList.toggle('hidden',!canCounter);
+  document.getElementById('drawBtn').classList.toggle('hidden',!isMyTurn);
+
+  document.getElementById('handArea').innerHTML=me.hand.map((c,i)=>{
+    const ok=isMyTurn&&G.top&&(c.v===8||c.s===G.suit||c.v===G.top.v);
+    const red=c.s==='♥'||c.s==='♦';
+    return `<div class="card ${red?'red':''} ${ok?'playable':''}" onclick="${ok?`onCardClick(${i})`:''}"><div>${c.s}</div><div style="font-size:24px">${label(c.v)}</div></div>`;
+  }).join('');
+
+  document.getElementById('logArea').innerHTML=G.logs.map(l=>`<div>・${l}</div>`).join('');
+
+  const m=document.getElementById('modal'),mb=document.getElementById('modalBody');
+  m.classList.add('hidden');
+  if(G.phase==='MULLIGAN'&&isAllFace(me.hand)&&!me.mulliganDone){
+    m.classList.remove('hidden');
+    mb.innerHTML=`<h3>開幕マリガン</h3><p style="font-size:13px;margin:8px 0">3枚すべて絵札です。引き直しますか？</p>
+      <button class="btn-p" onclick="sendAction({type:'MULLIGAN',redraw:true})">引き直す</button>
+      <button class="btn-s" onclick="sendAction({type:'MULLIGAN',redraw:false})">そのまま</button>`;
+  }else if(G.phase==='RPS'&&!G.rps[myId]){
+    m.classList.remove('hidden');
+    mb.innerHTML=`<h3>先攻決めじゃんけん</h3><div class="row" style="margin-top:10px">
+      <button class="btn-p" onclick="sendAction({type:'RPS',hand:'G'})">✊ グー</button>
+      <button class="btn-p" onclick="sendAction({type:'RPS',hand:'C'})">✌️ チョキ</button>
+      <button class="btn-p" onclick="sendAction({type:'RPS',hand:'P'})">✋ パー</button></div>`;
+  }else if(G.phase==='RESULT'){
+    m.classList.remove('hidden');
+    mb.innerHTML=`<h3>ラウンド終了！</h3><p style="white-space:pre-line;font-size:14px;margin:10px 0">${G.resText}</p>`+
+      (isHost?`<button class="btn-p" onclick="G.round++;startRound(G.nextNeedRps)">次のラウンドへ</button>`:`<p style="font-size:12px;color:#94a3b8">ホストの開始待ち...</p>`);
+  }
+}
+
+function onCardClick(idx){
+  const me=G.players.find(p=>p.id===myId);
+  if(me.hand[idx].v===8){
+    const m=document.getElementById('modal'),mb=document.getElementById('modalBody');
+    m.classList.remove('hidden');
+    mb.innerHTML=`<h3>色替え（クラス指定）</h3><div class="suit-grid">`+
+      SUITS.map(s=>`<button class="btn-p" onclick="pickSuit(${idx},'${s}')">${s}</button>`).join('')+`</div>`;
+  }else{
+    sendAction({type:'PLAY_CARD',idx});
+  }
+}
+function pickSuit(idx,s){
+  document.getElementById('modal').classList.add('hidden');
+  sendAction({type:'PLAY_CARD',idx,newSuit:s});
+}
+</script>
+</body>
+</html>
