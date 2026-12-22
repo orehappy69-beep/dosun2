@@ -27,6 +27,7 @@ h1{text-align:center;font-size:28px;color:#fbbf24;margin-bottom:4px}
 input{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px;margin-bottom:8px}
 button{width:100%;padding:11px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:7px}
 button:active{transform:scale(.98)}
+button:disabled{opacity:.4;cursor:not-allowed}
 .bp{background:#f59e0b;color:#0f172a}.bb{background:#3b82f6;color:#fff}.bg{background:#10b981;color:#0f172a}.bs{background:#334155;color:#e2e8f0}.bc{background:#8b5cf6;color:#fff;font-size:13px;padding:9px 4px}
 .br{background:#ef4444;color:#fff;animation:pls 1s infinite}
 @keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
@@ -53,8 +54,12 @@ button:active{transform:scale(.98)}
 .rs{background:#0f172a;border:1px solid #334155;border-radius:9px;padding:9px;margin-bottom:7px;font-size:12px;line-height:1.5}
 .rs h4{color:#fbbf24;margin-bottom:3px}.rs ul{padding-left:15px}
 .hid{display:none!important}
-.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
-.b-red{background:#dc2626;color:#fff;margin:0}.b-blk{background:#0f172a;color:#fff;border:1px solid #64748b;margin:0}.b-any{background:linear-gradient(90deg,#f59e0b,#10b981,#3b82f6);color:#fff;grid-column:span 2;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.st-btn{background:#0f172a;color:#94a3b8;border:2px solid #475569;font-size:22px;padding:14px 8px;margin:0;position:relative}
+.st-btn.red{color:#f87171}
+.st-btn.on{background:#1e293b;border-color:#fbbf24;color:#fff;box-shadow:0 0 12px rgba(251,191,36,.4)}
+.st-btn.on.red{color:#ef4444}
+.st-chk{position:absolute;top:5px;right:8px;font-size:12px;color:#fbbf24}
 </style>
 </head>
 <body>
@@ -107,7 +112,7 @@ button:active{transform:scale(.98)}
   <div class="box" style="max-height:85vh;overflow-y:auto;text-align:left">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="color:#fbbf24">📖 「どすん！」ルール</h3><button class="bs" onclick="clR()" style="width:auto;padding:4px 10px;margin:0;font-size:12px">✕</button></div>
     <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（出さずにパスも可）。</li><li>山札が0枚になると、場の一番上以外の捨て札をシャッフルして山札に補充します。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（山札から引いたターンやツードロー被弾ターン中は不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
-    <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー／次の人が「2」を出せば<b>＋4枚・＋6枚…と累積して返せる</b>！引いた人はそのターン終了＆どすん不可）</li><li><b>8</b>：いつでも出せて<b>赤・黒・なんでもいい・各マーク</b>を指定可能（色替え）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
+    <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー／次の人が「2」を出せば<b>＋4枚・＋6枚…と累積して返せる</b>！引いた人はそのターン終了＆どすん不可）</li><li><b>8</b>：いつでも出せて<b>1つ〜4つの複数クラス（♠・♥・♦・♣）を自由に組み合わせて指定可能</b>（色替え）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
     <div class="rs"><h4>⚡ ちんゆま＆開幕どすん＆どすん返し</h4><ul><li><b>ちんゆま</b>：初期3枚が全て絵札（J/Q/K）なら引き直し可。</li><li><b>開幕どすん！</b>：最初の1枚目と一致で他全員から100pt総取り。</li><li><b>どすん返し！</b>：どすん宣言直後に同じ合計値ならカウンター成功（<b>+200pt・2倍</b>）。</li></ul></div>
     <div class="rs" style="border-color:#ef4444"><h4 style="color:#fca5a5">👁️ 8枚以上ペナルティ</h4><ul><li><b>8枚以上</b>の間は全員に<b>手札公開</b>。さらに出せる札がある時は引く・パスが禁止され<b>強制的に1枚出す</b>必要があります。</li></ul></div>
     <button class="bp" onclick="clR()" style="margin:0">閉じる</button>
@@ -116,7 +121,7 @@ button:active{transform:scale(.98)}
 
 <script>
 const S=['♠','♥','♦','♣'],PX='dosun26-',BL=[523,659,784,659,587,740,880,740,659,784,988,784,880,784,659,587],BB=[131,0,196,0,147,0,220,0,165,0,247,0,175,196,220,247];
-let pr,id,nm,ih=0,sl=0,rc='',cn=[],hc=null,G=null,ac=null,so=1,bo=1,ls=0,lc=0,bt=null,bs=0,bf=0,ct=null,cdt=null,grt=null;
+let pr,id,nm,ih=0,sl=0,rc='',cn=[],hc=null,G=null,ac=null,so=1,bo=1,ls=0,lc=0,bt=null,bs=0,bf=0,ct=null,cdt=null,grt=null,pickIdx=-1,pickSet=new Set();
 const $=i=>document.getElementById(i);
 function opR(){ua();sfx('c');$('rm').classList.remove('hid')}
 function clR(){sfx('c');$('rm').classList.add('hid')}
@@ -183,7 +188,7 @@ function sc(){
       if(pl.length===0)return hd({peer:cur.id},{type:'PASS'});
       pl.sort((a,b)=>{const ra=sm-a.c.v,rb=sm-b.c.v;return((ra>=1&&ra<=13)?Math.abs(7-ra):100+ra)-((rb>=1&&rb<=13)?Math.abs(7-rb):100+rb)});
       const pk=pl[0];
-      if(pk.c.v===8){const rem=cur.hand.filter((_,i)=>i!==pk.i);const rCnt=rem.filter(c=>c.s==='♥'||c.s==='♦').length,bCnt=rem.length-rCnt;const ns=rem.length===0?'ANY':rCnt>bCnt?'RED':bCnt>rCnt?'BLK':'ANY';hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:ns})}
+      if(pk.c.v===8){const rem=cur.hand.filter((_,i)=>i!==pk.i);const uniq=[...new Set(rem.map(c=>c.s))];const ns=uniq.length?uniq:[...S];hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:ns})}
       else hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i});
     },850);
   }
@@ -198,8 +203,23 @@ function drawOne(){
   return G.deck.pop()||null;
 }
 const lb=v=>v===1?'A':v===11?'J':v===12?'Q':v===13?'K':v,hs=h=>h.reduce((a,c)=>a+c.v,0),iaf=h=>h.length===3&&h.every(c=>c.v>=11);
-const suitLabel=s=>s==='RED'?'🔴 赤(♥♦)':s==='BLK'?'⚫ 黒(♠♣)':s==='ANY'?'🌈 なんでもいい':s;
-function cp(c,t,s,stk=0){if(!t)return 0;if(stk>0)return c.v===2;if(c.v===8||c.v===t.v||s==='ANY')return 1;if(s==='RED')return c.s==='♥'||c.s==='♦';if(s==='BLK')return c.s==='♠'||c.s==='♣';return c.s===s}
+function suitLabel(s){
+  if(Array.isArray(s)){
+    const ord=S.filter(x=>s.includes(x));
+    return ord.length===4?'🌈 なんでもいい (♠♥♦♣)':ord.join('・');
+  }
+  return s==='RED'?'🔴 赤(♥♦)':s==='BLK'?'⚫ 黒(♠♣)':s==='ANY'?'🌈 なんでもいい':s;
+}
+function cp(c,t,s,stk=0){
+  if(!t)return 0;
+  if(stk>0)return c.v===2;
+  if(c.v===8||c.v===t.v)return 1;
+  if(Array.isArray(s))return s.includes(c.s);
+  if(s==='ANY')return 1;
+  if(s==='RED')return c.s==='♥'||c.s==='♦';
+  if(s==='BLK')return c.s==='♠'||c.s==='♣';
+  return c.s===s;
+}
 const hp=(h,t,s,stk=0)=>h.length>1&&h.some(c=>cp(c,t,s,stk));
 function al(m){G.logs.unshift(m);if(G.logs.length>20)G.logs.pop()}
 function hSt(){if(G.players.length<2||G.players.length>4)return alert('2〜4人で開始');stR(1)}
@@ -220,7 +240,7 @@ function stR(nr){
   }
   sy();
 }
-function flp(){G.phase='PLAY';G.drawn=0;G.drawLockId=null;G.drawStack=0;G.top=drawOne();G.suit=G.top.s;G.lastBy='DECK';G.isOpening=1;al(`最初の1枚は ${G.top.s}${lb(G.top.v)}！開幕どすん判定！`);ts('sp');startGraceIfNeeded()}
+function flp(){G.phase='PLAY';G.drawn=0;G.drawLockId=null;G.drawStack=0;G.top=drawOne();G.suit=[G.top.s];G.lastBy='DECK';G.isOpening=1;al(`最初の1枚は ${G.top.s}${lb(G.top.v)}！開幕どすん判定！`);ts('sp');startGraceIfNeeded()}
 function hd(c,d){
   const pi=c.peer;
   if(d.type==='JOIN'){if(G.phase!=='WAIT'||G.players.length>=4)return;if(!cn.includes(c))cn.push(c);if(!G.players.some(p=>p.id===pi))G.players.push({id:pi,name:d.name,hand:[],pts:0,cpu:0});ts('sp');return sy()}
@@ -232,7 +252,14 @@ function hd(c,d){
     const cd=p.hand[d.idx];
     if(!cd||!cp(cd,G.top,G.suit,G.drawStack))return;
     p.hand.splice(d.idx,1);if(G.top)G.disc.push(G.top);
-    G.top=cd;G.suit=cd.v===8?(d.newSuit||cd.s):cd.s;G.lastBy=pi;G.isOpening=0;G.drawn=0;G.drawLockId=null;
+    G.top=cd;
+    if(cd.v===8){
+      const arr=Array.isArray(d.newSuit)?S.filter(x=>d.newSuit.includes(x)):[];
+      G.suit=arr.length?arr:[cd.s];
+    }else{
+      G.suit=[cd.s];
+    }
+    G.lastBy=pi;G.isOpening=0;G.drawn=0;G.drawLockId=null;
     let st=1,sn=[2,8,11,12].includes(cd.v)?'sp':'c';
     if(cd.v===2){
       G.drawStack=(G.drawStack||0)+2;
@@ -298,22 +325,42 @@ function rd(){
   $('psB').classList.toggle('hid',!mt||mp||!G.drawn||G.drawStack>0);
   $('ha').innerHTML=me.hand.map((c,i)=>{const ok=mt&&me.hand.length>1&&cp(c,G.top,G.suit,G.drawStack);return `<div class="cd ${c.s==='♥'||c.s==='♦'?'red':''} ${ok?'ok':''}" onclick="${ok?`ck(${i})`:''}"><div>${c.s}</div><div style="font-size:22px">${lb(c.v)}</div></div>`}).join('');
   $('la').innerHTML=G.logs.map(l=>`<div>・${l}</div>`).join('');
-  const m=$('md'),mb=$('mb');m.classList.add('hid');
+  const m=$('md'),mb=$('mb');
   if(G.phase==='MULLIGAN'&&iaf(me.hand)&&!me.md){m.classList.remove('hid');mb.innerHTML=`<h3>✨ ちんゆま！</h3><p style="font-size:13px;margin:8px 0">絵札3枚です。引き直しますか？</p><button class="bp" onclick="sa({type:'MULLIGAN',redraw:1})">ちんゆまする（引き直す）</button><button class="bs" onclick="sa({type:'MULLIGAN',redraw:0})">そのまま</button>`}
   else if(G.phase==='RPS'&&!G.rps[id]){m.classList.remove('hid');mb.innerHTML=`<h3>先攻じゃんけん</h3><div class="row" style="margin-top:8px"><button class="bp" onclick="sa({type:'RPS',hand:'G'})">✊</button><button class="bp" onclick="sa({type:'RPS',hand:'C'})">✌️</button><button class="bp" onclick="sa({type:'RPS',hand:'P'})">✋</button></div>`}
   else if(G.phase==='RESULT'){m.classList.remove('hid');mb.innerHTML=`<h3>ラウンド終了！</h3><p style="white-space:pre-line;font-size:14px;margin:10px 0">${G.resText}</p>`+(ih?`<button class="bp" onclick="G.round++;stR(G.nextNeedRps)">次のラウンドへ</button>`:`<p style="font-size:12px;color:#94a3b8">ホスト待ち...</p>`)}
+  else if(pickIdx<0)m.classList.add('hid');
+}
+function renderSuitModal(){
+  const sel=S.filter(s=>pickSet.has(s));
+  $('mb').innerHTML=`<h3>色替え指定（複数選択可）</h3>
+    <p style="font-size:12px;color:#94a3b8;margin-top:4px">出せるようにするクラスをタップで選択</p>
+    <div class="sg">${S.map(s=>{
+      const on=pickSet.has(s),red=s==='♥'||s==='♦';
+      return `<button class="st-btn ${red?'red':''} ${on?'on':''}" onclick="tgSuit('${s}')">${s}<span class="st-chk">${on?'✔':''}</span></button>`;
+    }).join('')}</div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="bs" style="margin:0;padding:7px;font-size:12px" onclick="setAllSuits(1)">🌈 全選択</button>
+      <button class="bs" style="margin:0;padding:7px;font-size:12px" onclick="setAllSuits(0)">クリア</button>
+    </div>
+    <button class="bp" ${sel.length?'':'disabled'} onclick="cfSuit()">${sel.length?`決定（${sel.length===4?'🌈 なんでもいい':sel.join('・')}）`:'1つ以上選択してください'}</button>
+    <button class="bs" style="margin:0;padding:8px;font-size:12px" onclick="pickIdx=-1;$('md').classList.add('hid')">キャンセル</button>`;
+}
+function tgSuit(s){sfx('c');if(pickSet.has(s))pickSet.delete(s);else pickSet.add(s);renderSuitModal()}
+function setAllSuits(on){sfx('c');pickSet=on?new Set(S):new Set();renderSuitModal()}
+function cfSuit(){
+  const sel=S.filter(s=>pickSet.has(s));
+  if(!sel.length)return;
+  const idx=pickIdx;pickIdx=-1;$('md').classList.add('hid');
+  sa({type:'PLAY_CARD',idx,newSuit:sel});
 }
 function ck(i){
   const me=G.players.find(p=>p.id===id);
   if(me.hand.length<=1||G.grace)return;
   if(me.hand[i].v===8&&!G.drawStack){
+    pickIdx=i;pickSet=new Set([me.hand[i].s]);
     $('md').classList.remove('hid');
-    $('mb').innerHTML=`<h3>色替え指定</h3><div class="sg">
-      <button class="b-red" onclick="$('md').classList.add('hid');sa({type:'PLAY_CARD',idx:${i},newSuit:'RED'})">🔴 赤 (♥/♦)</button>
-      <button class="b-blk" onclick="$('md').classList.add('hid');sa({type:'PLAY_CARD',idx:${i},newSuit:'BLK'})">⚫ 黒 (♠/♣)</button>
-      <button class="b-any" onclick="$('md').classList.add('hid');sa({type:'PLAY_CARD',idx:${i},newSuit:'ANY'})">🌈 なんでもいい</button>`+
-      S.map(s=>`<button class="bp" style="margin:0" onclick="$('md').classList.add('hid');sa({type:'PLAY_CARD',idx:${i},newSuit:'${s}'})">${s}</button>`).join('')+
-    `</div>`;
+    renderSuitModal();
   }else sa({type:'PLAY_CARD',idx:i});
 }
 </script>
