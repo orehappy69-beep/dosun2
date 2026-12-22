@@ -103,7 +103,7 @@ button:active{transform:scale(.98)}
 <div id="rm" class="md hid" style="z-index:80" onclick="if(event.target===this)clR()">
   <div class="box" style="max-height:85vh;overflow-y:auto;text-align:left">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="color:#fbbf24">📖 「どすん！」ルール</h3><button class="bs" onclick="clR()" style="width:auto;padding:4px 10px;margin:0;font-size:12px">✕</button></div>
-    <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（出さずにパスも可）。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（ただし山札を引いたターン中はどすん不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
+    <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（出さずにパスも可）。</li><li>山札が0枚になると、場の一番上以外の捨て札をシャッフルして山札に補充します。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（ただし山札を引いたターン中はどすん不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
     <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー）</li><li><b>8</b>：いつでも出せて<b>赤・黒・なんでもいい・各マーク</b>を指定可能（色替え）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
     <div class="rs"><h4>⚡ 開幕＆どすん返し</h4><ul><li><b>開幕マリガン</b>：初期3枚が全て絵札なら引き直し可。</li><li><b>開幕どすん！</b>：最初の1枚目と一致で他全員から100pt総取り。</li><li><b>どすん返し！</b>：どすん宣言直後に同じ合計値ならカウンター成功（<b>+200pt・2倍</b>）。</li></ul></div>
     <div class="rs" style="border-color:#ef4444"><h4 style="color:#fca5a5">👁️ 8枚以上ペナルティ</h4><ul><li><b>8枚以上</b>の間は全員に<b>手札公開</b>。さらに出せる札がある時は引く・パスが禁止され<b>強制的に1枚出す</b>必要があります。</li></ul></div>
@@ -136,8 +136,8 @@ function sfx(k){if(!so||!k)return;if(k==='c')tn(520,240,.09,'triangle',.22);else
 function sci(c){if(!c)return;document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');if(navigator.vibrate)navigator.vibrate([180,60,180]);$('cf').className='fl';setTimeout(()=>$('cf').className='hid',360);$('co').className='cutin '+c.k;$('co').innerHTML=`<div class="ci-s">${c.n} の一撃！</div><div class="ci-m">${c.t}</div><div class="ci-b">${c.d}</div>`;setTimeout(()=>{$('co').className='hid';document.body.classList.remove('shake')},1600)}
 window.onload=()=>{const p=new URLSearchParams(location.search).get('room');if(p)$('ri').value=p};
 function gn(){return $('nm').value.trim()||'プレイヤー'}
-function stS(n){nm=gn();ih=1;sl=1;id='h1';const cnms=['CPU赤','CPU青','CPU緑'],pls=[{id,name:nm,hand:[],pts:0,cpu:0}];for(let i=0;i<n;i++)pls.push({id:'c'+i,name:cnms[i],hand:[],pts:0,cpu:1});G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,deck:[],top:null,suit:null,lastBy:null,players:pls,logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};$('lobby').classList.add('hid');stR(1)}
-function mkR(){nm=gn();ih=1;sl=0;rc=String(Math.floor(1000+Math.random()*9000));$('st').textContent='作成中...';pr=new Peer(PX+rc);pr.on('open',i=>{id=i;G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,deck:[],top:null,suit:null,lastBy:null,players:[{id,name:nm,hand:[],pts:0,cpu:0}],logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};sw()});pr.on('connection',c=>{c.on('data',d=>hd(c,d));c.on('close',()=>{if(G.phase==='WAIT'){G.players=G.players.filter(p=>p.id!==c.peer);sy()}})});pr.on('error',e=>$('st').textContent='エラー:'+e.type)}
+function stS(n){nm=gn();ih=1;sl=1;id='h1';const cnms=['CPU赤','CPU青','CPU緑'],pls=[{id,name:nm,hand:[],pts:0,cpu:0}];for(let i=0;i<n;i++)pls.push({id:'c'+i,name:cnms[i],hand:[],pts:0,cpu:1});G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,deck:[],disc:[],top:null,suit:null,lastBy:null,players:pls,logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};$('lobby').classList.add('hid');stR(1)}
+function mkR(){nm=gn();ih=1;sl=0;rc=String(Math.floor(1000+Math.random()*9000));$('st').textContent='作成中...';pr=new Peer(PX+rc);pr.on('open',i=>{id=i;G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,deck:[],disc:[],top:null,suit:null,lastBy:null,players:[{id,name:nm,hand:[],pts:0,cpu:0}],logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};sw()});pr.on('connection',c=>{c.on('data',d=>hd(c,d));c.on('close',()=>{if(G.phase==='WAIT'){G.players=G.players.filter(p=>p.id!==c.peer);sy()}})});pr.on('error',e=>$('st').textContent='エラー:'+e.type)}
 function jnR(){nm=gn();sl=0;rc=$('ri').value.trim();if(rc.length!==4)return $('st').textContent='4桁番号を入力';$('st').textContent='接続中...';pr=new Peer();pr.on('open',i=>{id=i;hc=pr.connect(PX+rc);hc.on('open',()=>{hc.send({type:'JOIN',name:nm});sw()});hc.on('data',d=>{if(d.type==='STATE'){G=d.state;rd()}});hc.on('close',()=>alert('切断されました'))});pr.on('error',()=>$('st').textContent='部屋が見つかりません')}
 function sw(){$('lobby').classList.add('hid');$('wait').classList.remove('hid');$('dr').textContent=rc;if(ih)$('sbBtn').classList.remove('hid');rd()}
 function cpI(){const u=location.origin+location.pathname+'?room='+rc;navigator.clipboard.writeText(`「どすん！」で遊ぼう！\n${u}\n部屋番号：【${rc}】`).then(()=>alert('招待URLをコピーしました！'))}
@@ -167,23 +167,31 @@ function sc(){
     },850);
   }
 }
-function mdk(){let d=[];for(let s of S)for(let v=1;v<=13;v++)d.push({s,v});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function shf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mdk(){let d=[];for(let s of S)for(let v=1;v<=13;v++)d.push({s,v});return shf(d)}
+function drawOne(){
+  if(!G.deck.length&&G.disc.length){
+    G.deck=shf(G.disc.splice(0));
+    al(`🔄 捨て札をシャッフルして山札に補充！（${G.deck.length}枚）`);
+  }
+  return G.deck.pop()||null;
+}
 const lb=v=>v===1?'A':v===11?'J':v===12?'Q':v===13?'K':v,hs=h=>h.reduce((a,c)=>a+c.v,0),iaf=h=>h.length===3&&h.every(c=>c.v>=11);
 const suitLabel=s=>s==='RED'?'🔴 赤(♥♦)':s==='BLK'?'⚫ 黒(♠♣)':s==='ANY'?'🌈 なんでもいい':s;
 function cp(c,t,s){if(!t)return 0;if(c.v===8||c.v===t.v||s==='ANY')return 1;if(s==='RED')return c.s==='♥'||c.s==='♦';if(s==='BLK')return c.s==='♠'||c.s==='♣';return c.s===s}
 const hp=(h,t,s)=>h.length>1&&h.some(c=>cp(c,t,s));
 function al(m){G.logs.unshift(m);if(G.logs.length>20)G.logs.pop()}
 function hSt(){if(G.players.length<2||G.players.length>4)return alert('2〜4人で開始');stR(1)}
-function stR(nr){G.deck=mdk();G.dir=1;G.drawn=0;G.top=null;G.suit=null;G.lastBy=null;G.dosunBy=null;G.dosunVal=null;G.isOpening=0;G.rps={};G.players.forEach(p=>{p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];p.md=0});if(G.players.some(p=>iaf(p.hand))){G.phase='MULLIGAN';G.nextRps=nr;al(`R${G.round}: マリガン確認`)}else if(nr){G.phase='RPS';al(`R${G.round}: じゃんけん！`)}else{const i=G.players.findIndex(p=>p.id===G.loserId);G.turn=i>=0?i:0;flp()}ts('c');sy()}
-function flp(){G.phase='PLAY';G.drawn=0;G.top=G.deck.pop();G.suit=G.top.s;G.lastBy='DECK';G.isOpening=1;al(`最初の1枚は ${G.top.s}${lb(G.top.v)}！開幕どすん判定！`);ts('sp')}
+function stR(nr){G.deck=mdk();G.disc=[];G.dir=1;G.drawn=0;G.top=null;G.suit=null;G.lastBy=null;G.dosunBy=null;G.dosunVal=null;G.isOpening=0;G.rps={};G.players.forEach(p=>{p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];p.md=0});if(G.players.some(p=>iaf(p.hand))){G.phase='MULLIGAN';G.nextRps=nr;al(`R${G.round}: マリガン確認`)}else if(nr){G.phase='RPS';al(`R${G.round}: じゃんけん！`)}else{const i=G.players.findIndex(p=>p.id===G.loserId);G.turn=i>=0?i:0;flp()}ts('c');sy()}
+function flp(){G.phase='PLAY';G.drawn=0;G.top=drawOne();G.suit=G.top.s;G.lastBy='DECK';G.isOpening=1;al(`最初の1枚は ${G.top.s}${lb(G.top.v)}！開幕どすん判定！`);ts('sp')}
 function hd(c,d){
   const pi=c.peer;
   if(d.type==='JOIN'){if(G.phase!=='WAIT'||G.players.length>=4)return;if(!cn.includes(c))cn.push(c);if(!G.players.some(p=>p.id===pi))G.players.push({id:pi,name:d.name,hand:[],pts:0,cpu:0});ts('sp');return sy()}
   const ix=G.players.findIndex(p=>p.id===pi);if(ix<0)return;const p=G.players[ix];
-  if(d.type==='MULLIGAN'&&G.phase==='MULLIGAN'){if(d.redraw&&iaf(p.hand)){G.deck.push(...p.hand);G.deck.sort(()=>Math.random()-.5);p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];al(`${p.name} が引き直し`);ts('c')}p.md=1;if(G.players.every(x=>!iaf(x.hand)||x.md)){if(G.nextRps){G.phase='RPS';al('じゃんけん！')}else{const i=G.players.findIndex(x=>x.id===G.loserId);G.turn=i>=0?i:0;flp()}}return sy()}
+  if(d.type==='MULLIGAN'&&G.phase==='MULLIGAN'){if(d.redraw&&iaf(p.hand)){G.deck.push(...p.hand);shf(G.deck);p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];al(`${p.name} が引き直し`);ts('c')}p.md=1;if(G.players.every(x=>!iaf(x.hand)||x.md)){if(G.nextRps){G.phase='RPS';al('じゃんけん！')}else{const i=G.players.findIndex(x=>x.id===G.loserId);G.turn=i>=0?i:0;flp()}}return sy()}
   if(d.type==='RPS'&&G.phase==='RPS'){G.rps[pi]=d.hand;if(Object.keys(G.rps).length===G.players.length){const u=[...new Set(Object.values(G.rps))];if(u.length===2){const w=(u.includes('G')&&u.includes('C'))?'G':(u.includes('C')&&u.includes('P'))?'C':'P',wi=G.players.findIndex(x=>G.rps[x.id]===w);G.turn=wi;al(`勝者:${G.players[wi].name} から開始`);flp()}else{G.rps={};al('あいこ！');ts('w')}}return sy()}
-  if(d.type==='PLAY_CARD'&&G.phase==='PLAY'&&G.turn===ix){if(p.hand.length<=1)return;const cd=p.hand[d.idx];if(!cd||!cp(cd,G.top,G.suit))return;p.hand.splice(d.idx,1);G.top=cd;G.suit=cd.v===8?(d.newSuit||cd.s):cd.s;G.lastBy=pi;G.isOpening=0;G.drawn=0;al(`${p.name}: ${cd.s}${lb(cd.v)}`+(cd.v===8?`(${suitLabel(G.suit)})`:''));let st=1,sn=[2,8,11,12].includes(cd.v)?'sp':'c';if(cd.v===11&&G.players.length>=3){G.dir*=-1;al('リバース！')}if(cd.v===12){st=2;al('スキップ！')}G.turn=(G.turn+G.dir*st+G.players.length*4)%G.players.length;if(cd.v===2){const tg=G.players[G.turn];for(let i=0;i<2;i++){if(!G.deck.length)G.deck=mdk();tg.hand.push(G.deck.pop())}al(`${tg.name} が2枚引いた！`);if(tg.hand.length>=8)sn='w'}ts(sn);return sy()}
-  if(d.type==='DRAW'&&G.phase==='PLAY'&&G.turn===ix&&!G.drawn){if(p.hand.length>=8&&hp(p.hand,G.top,G.suit))return;if(!G.deck.length)G.deck=mdk();p.hand.push(G.deck.pop());G.drawn=1;al(`${p.name} が1枚引いた`+(p.hand.length===8?'(手札公開!)':''));ts(p.hand.length>=8?'w':'c');return sy()}
+  if(d.type==='PLAY_CARD'&&G.phase==='PLAY'&&G.turn===ix){if(p.hand.length<=1)return;const cd=p.hand[d.idx];if(!cd||!cp(cd,G.top,G.suit))return;p.hand.splice(d.idx,1);if(G.top)G.disc.push(G.top);G.top=cd;G.suit=cd.v===8?(d.newSuit||cd.s):cd.s;G.lastBy=pi;G.isOpening=0;G.drawn=0;al(`${p.name}: ${cd.s}${lb(cd.v)}`+(cd.v===8?`(${suitLabel(G.suit)})`:''));let st=1,sn=[2,8,11,12].includes(cd.v)?'sp':'c';if(cd.v===11&&G.players.length>=3){G.dir*=-1;al('リバース！')}if(cd.v===12){st=2;al('スキップ！')}G.turn=(G.turn+G.dir*st+G.players.length*4)%G.players.length;if(cd.v===2){const tg=G.players[G.turn];let dc2=0;for(let i=0;i<2;i++){const nc=drawOne();if(nc){tg.hand.push(nc);dc2++}}al(dc2?`${tg.name} が${dc2}枚引いた！`:`山札・捨て札が空で引けず！`);if(tg.hand.length>=8)sn='w'}ts(sn);return sy()}
+  if(d.type==='DRAW'&&G.phase==='PLAY'&&G.turn===ix&&!G.drawn){if(p.hand.length>=8&&hp(p.hand,G.top,G.suit))return;const nc=drawOne();if(nc){p.hand.push(nc);al(`${p.name} が1枚引いた`+(p.hand.length===8?'(手札公開!)':''));}else{al(`山札・捨て札が空で引けない！`);}G.drawn=1;ts(p.hand.length>=8?'w':'c');return sy()}
   if(d.type==='PASS'&&G.phase==='PLAY'&&G.turn===ix&&G.drawn){if(p.hand.length>=8&&hp(p.hand,G.top,G.suit))return;G.drawn=0;al(`${p.name} はパス`);ts('c');G.turn=(G.turn+G.dir+G.players.length)%G.players.length;return sy()}
   if(d.type==='DOSUN'&&G.phase==='PLAY'){if(G.lastBy===pi||(G.drawn&&G.turn===ix)||hs(p.hand)!==G.top.v)return;G.phase='COUNTER_WAIT';G.dosunBy=pi;G.dosunVal=G.top.v;al(`🔥 ${p.name}「どすん！」宣言！`);ts('d');tc('dosun',p.name,G.isOpening?'開幕どすん！！':'どすん！！',`場札「${lb(G.top.v)}」と一致！`);sy();setTimeout(()=>{if(G.phase==='COUNTER_WAIT')fin(null)},4500);return}
   if(d.type==='COUNTER'&&G.phase==='COUNTER_WAIT'&&pi!==G.dosunBy&&hs(p.hand)===G.dosunVal)fin(pi);
@@ -198,7 +206,7 @@ function fin(ci){
 function rd(){
   if(!G)return;ub();if(G.sfxId&&G.sfxId!==ls){ls=G.sfxId;sfx(G.sfx)}if(G.ciId&&G.ciId!==lc){lc=G.ciId;sci(G.ci)}
   if(G.phase==='WAIT'){$('ml').innerHTML=G.players.map((p,i)=>`<div class="pc" style="margin-bottom:5px">${i===0?'👑':'👤'} <b>${p.name}</b></div>`).join('');$('wm').textContent=G.players.length<2?'あと1人以上で開始可':'準備OK！';return}
-  $('wait').classList.add('hid');$('game').classList.remove('hid');$('rb').textContent='R'+G.round;$('db').textContent=G.dir===1?'↻':'↺';$('dk').textContent='山:'+G.deck.length;
+  $('wait').classList.add('hid');$('game').classList.remove('hid');$('rb').textContent='R'+G.round;$('db').textContent=G.dir===1?'↻':'↺';$('dk').textContent=`山:${G.deck.length}(捨:${G.disc.length})`;
   const me=G.players.find(p=>p.id===id),mi=G.players.findIndex(p=>p.id===id),mt=G.phase==='PLAY'&&G.turn===mi;
   $('pa').innerHTML=G.players.map((p,i)=>{
     const ex=p.hand.length>=8;
