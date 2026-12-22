@@ -111,8 +111,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div id="rm" class="md hid" style="z-index:80" onclick="if(event.target===this)clR()">
   <div class="box" style="max-height:85vh;overflow-y:auto;text-align:left">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="color:#fbbf24">📖 「どすん！」ルール</h3><button class="bs" onclick="clR()" style="width:auto;padding:4px 10px;margin:0;font-size:12px">✕</button></div>
-    <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（あえて出さずにパスして手札合計を温存する駆け引きも可）。</li><li>山札が0枚になると、場の一番上以外の捨て札をシャッフルして山札に補充します。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（山札から引いたターンやツードロー被弾ターン中は不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
-    <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー／次の人が「2」を出せば<b>＋4枚・＋6枚…と累積して返せる</b>！引いた人はそのターン終了＆どすん不可）</li><li><b>8</b>：いつでも出せて<b>1つ〜4つの複数クラス（♠・♥・♦・♣）を自由に組み合わせて指定可能</b>（色替え）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
+    <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（あえて出さずにパスして手札合計を温存する駆け引きも可）。</li><li>山札が0枚になると、場の一番上以外の捨て札をシャッフルして山札に補充します。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（ただし山札からドローした人は、誰かがカードを出して捨て札が変わるまでどすん不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
+    <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー／次の人が「2」を出せば<b>＋4枚・＋6枚…と累積して返せる</b>！引いた人はそのターン終了＆捨て札が変わるまでどすん不可）</li><li><b>8</b>：いつでも出せて<b>1つ〜4つの複数クラス（♠・♥・♦・♣）を自由に組み合わせて指定可能</b>（色替え）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
     <div class="rs"><h4>⚡ ちんゆま＆開幕どすん＆どすん返し</h4><ul><li><b>ちんゆま</b>：初期3枚が全て絵札（J/Q/K）なら引き直し可。</li><li><b>開幕どすん！</b>：最初の1枚目と一致で他全員から100pt総取り。</li><li><b>どすん返し！</b>：どすん宣言直後に同じ合計値ならカウンター成功（<b>+200pt・2倍</b>）。</li></ul></div>
     <div class="rs" style="border-color:#ef4444"><h4 style="color:#fca5a5">👁️ 8枚以上ペナルティ</h4><ul><li><b>8枚以上</b>の間は全員に<b>手札公開</b>。さらに出せる札がある時は引く・パスが禁止され<b>強制的に1枚出す</b>必要があります。</li></ul></div>
     <button class="bp" onclick="clR()" style="margin:0">閉じる</button>
@@ -144,8 +144,8 @@ function sfx(k){if(!so||!k)return;if(k==='c')tn(520,240,.09,'triangle',.22);else
 function sci(c){if(!c)return;document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');if(navigator.vibrate)navigator.vibrate([180,60,180]);$('cf').className='fl';setTimeout(()=>$('cf').className='hid',360);$('co').className='cutin '+c.k;$('co').innerHTML=`<div class="ci-s">${c.n}</div><div class="ci-m">${c.t}</div><div class="ci-b">${c.d}</div>`;setTimeout(()=>{$('co').className='hid';document.body.classList.remove('shake')},1600)}
 window.onload=()=>{const p=new URLSearchParams(location.search).get('room');if(p)$('ri').value=p};
 function gn(){return $('nm').value.trim()||'プレイヤー'}
-function stS(n){nm=gn();ih=1;sl=1;id='h1';const cnms=['CPU赤','CPU青','CPU緑'],pls=[{id,name:nm,hand:[],pts:0,cpu:0}];for(let i=0;i<n;i++)pls.push({id:'c'+i,name:cnms[i],hand:[],pts:0,cpu:1});G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,drawLockId:null,drawStack:0,grace:0,deck:[],disc:[],top:null,suit:null,lastBy:null,players:pls,logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};$('lobby').classList.add('hid');stR(1)}
-function mkR(){nm=gn();ih=1;sl=0;rc=String(Math.floor(1000+Math.random()*9000));$('st').textContent='作成中...';pr=new Peer(PX+rc);pr.on('open',i=>{id=i;G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,drawLockId:null,drawStack:0,grace:0,deck:[],disc:[],top:null,suit:null,lastBy:null,players:[{id,name:nm,hand:[],pts:0,cpu:0}],logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};sw()});pr.on('connection',c=>{c.on('data',d=>hd(c,d));c.on('close',()=>{if(G.phase==='WAIT'){G.players=G.players.filter(p=>p.id!==c.peer);sy()}})});pr.on('error',e=>$('st').textContent='エラー:'+e.type)}
+function stS(n){nm=gn();ih=1;sl=1;id='h1';const cnms=['CPU赤','CPU青','CPU緑'],pls=[{id,name:nm,hand:[],pts:0,cpu:0}];for(let i=0;i<n;i++)pls.push({id:'c'+i,name:cnms[i],hand:[],pts:0,cpu:1});G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,drawLockedIds:[],drawStack:0,grace:0,deck:[],disc:[],top:null,suit:null,lastBy:null,players:pls,logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};$('lobby').classList.add('hid');stR(1)}
+function mkR(){nm=gn();ih=1;sl=0;rc=String(Math.floor(1000+Math.random()*9000));$('st').textContent='作成中...';pr=new Peer(PX+rc);pr.on('open',i=>{id=i;G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,drawLockedIds:[],drawStack:0,grace:0,deck:[],disc:[],top:null,suit:null,lastBy:null,players:[{id,name:nm,hand:[],pts:0,cpu:0}],logs:[],loserId:null,dosunBy:null,dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};sw()});pr.on('connection',c=>{c.on('data',d=>hd(c,d));c.on('close',()=>{if(G.phase==='WAIT'){G.players=G.players.filter(p=>p.id!==c.peer);sy()}})});pr.on('error',e=>$('st').textContent='エラー:'+e.type)}
 function jnR(){nm=gn();sl=0;rc=$('ri').value.trim();if(rc.length!==4)return $('st').textContent='4桁番号を入力';$('st').textContent='接続中...';pr=new Peer();pr.on('open',i=>{id=i;hc=pr.connect(PX+rc);hc.on('open',()=>{hc.send({type:'JOIN',name:nm});sw()});hc.on('data',d=>{if(d.type==='STATE'){G=d.state;rd()}});hc.on('close',()=>alert('切断されました'))});pr.on('error',()=>$('st').textContent='部屋が見つかりません')}
 function sw(){$('lobby').classList.add('hid');$('wait').classList.remove('hid');$('dr').textContent=rc;if(ih)$('sbBtn').classList.remove('hid');rd()}
 function cpI(){const u=location.origin+location.pathname+'?room='+rc;navigator.clipboard.writeText(`「どすん！」で遊ぼう！\n${u}\n部屋番号：【${rc}】`).then(()=>alert('招待URLをコピーしました！'))}
@@ -153,7 +153,7 @@ function sa(a){ua();if(ih)hd({peer:id},a);else if(hc)hc.send(a)}
 function ts(k){G.sfx=k;G.sfxId=(G.sfxId||0)+1}
 function tc(k,n,t,d){G.ci={k,n,t,d};G.ciId=(G.ciId||0)+1}
 function sy(){rd();cn.forEach(c=>{if(c.open)c.send({type:'STATE',state:G})});if(sl)sc()}
-const isDrawLocked=pid=>G&&G.phase==='PLAY'&&((G.drawn&&G.players[G.turn]&&G.players[G.turn].id===pid)||G.drawLockId===pid);
+const isDrawLocked=pid=>G&&G.phase==='PLAY'&&Array.isArray(G.drawLockedIds)&&G.drawLockedIds.includes(pid);
 const canDosunPlayer=p=>G&&G.phase==='PLAY'&&G.top&&G.lastBy!==p.id&&!isDrawLocked(p.id)&&hs(p.hand)===G.top.v;
 function startGraceIfNeeded(){
   clearTimeout(grt);G.grace=0;
@@ -226,7 +226,7 @@ const hp=(h,t,s,stk=0)=>h.length>1&&h.some(c=>cp(c,t,s,stk));
 function al(m){G.logs.unshift(m);if(G.logs.length>20)G.logs.pop()}
 function hSt(){if(G.players.length<2||G.players.length>4)return alert('2〜4人で開始');stR(1)}
 function stR(nr){
-  clearTimeout(grt);G.deck=mdk();G.disc=[];G.dir=1;G.drawn=0;G.drawLockId=null;G.drawStack=0;G.grace=0;G.top=null;G.suit=null;G.lastBy=null;G.dosunBy=null;G.dosunVal=null;G.isOpening=0;G.rps={};
+  clearTimeout(grt);G.deck=mdk();G.disc=[];G.dir=1;G.drawn=0;G.drawLockedIds=[];G.drawStack=0;G.grace=0;G.top=null;G.suit=null;G.lastBy=null;G.dosunBy=null;G.dosunVal=null;G.isOpening=0;G.rps={};
   G.players.forEach(p=>{p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];p.md=0});
   const chy=G.players.filter(p=>iaf(p.hand));
   if(chy.length){
@@ -242,7 +242,7 @@ function stR(nr){
   }
   sy();
 }
-function flp(){G.phase='PLAY';G.drawn=0;G.drawLockId=null;G.drawStack=0;G.top=drawOne();G.suit=[G.top.s];G.lastBy='DECK';G.isOpening=1;al(`最初の1枚は ${G.top.s}${lb(G.top.v)}！開幕どすん判定！`);ts('sp');startGraceIfNeeded()}
+function flp(){G.phase='PLAY';G.drawn=0;G.drawLockedIds=[];G.drawStack=0;G.top=drawOne();G.suit=[G.top.s];G.lastBy='DECK';G.isOpening=1;al(`最初の1枚は ${G.top.s}${lb(G.top.v)}！開幕どすん判定！`);ts('sp');startGraceIfNeeded()}
 function hd(c,d){
   const pi=c.peer;
   if(d.type==='JOIN'){if(G.phase!=='WAIT'||G.players.length>=4)return;if(!cn.includes(c))cn.push(c);if(!G.players.some(p=>p.id===pi))G.players.push({id:pi,name:d.name,hand:[],pts:0,cpu:0});ts('sp');return sy()}
@@ -261,7 +261,7 @@ function hd(c,d){
     }else{
       G.suit=[cd.s];
     }
-    G.lastBy=pi;G.isOpening=0;G.drawn=0;G.drawLockId=null;
+    G.lastBy=pi;G.isOpening=0;G.drawn=0;G.drawLockedIds=[];
     let st=1,sn=[2,8,11,12].includes(cd.v)?'sp':'c';
     if(cd.v===2){
       G.drawStack=(G.drawStack||0)+2;
@@ -279,7 +279,7 @@ function hd(c,d){
       const cnt=G.drawStack;let dc2=0;
       for(let i=0;i<cnt;i++){const nc=drawOne();if(nc){p.hand.push(nc);dc2++}}
       G.drawStack=0;
-      if(dc2)G.drawLockId=p.id;
+      if(dc2&&!G.drawLockedIds.includes(p.id))G.drawLockedIds.push(p.id);
       al(dc2?`💥 ${p.name} が累積ツードローで${dc2}枚引いた！`:`山札・捨て札が空で引けず！`);
       ts(p.hand.length>=8?'w':'c');
       G.turn=(G.turn+G.dir+G.players.length)%G.players.length;
@@ -287,11 +287,11 @@ function hd(c,d){
     }
     if(p.hand.length>=8&&hp(p.hand,G.top,G.suit,0))return;
     const nc=drawOne();
-    if(nc){p.hand.push(nc);al(`${p.name} が1枚引いた`+(p.hand.length===8?'(手札公開!)':''));}
+    if(nc){p.hand.push(nc);if(!G.drawLockedIds.includes(p.id))G.drawLockedIds.push(p.id);al(`${p.name} が1枚引いた`+(p.hand.length===8?'(手札公開!)':''));}
     else{al(`山札・捨て札が空で引けない！`);}
     G.drawn=1;ts(p.hand.length>=8?'w':'c');return sy();
   }
-  if(d.type==='PASS'&&G.phase==='PLAY'&&!G.grace&&G.turn===ix&&G.drawn&&!G.drawStack){if(p.hand.length>=8&&hp(p.hand,G.top,G.suit,0))return;G.drawn=0;G.drawLockId=null;al(`${p.name} はパス`);ts('c');G.turn=(G.turn+G.dir+G.players.length)%G.players.length;return sy()}
+  if(d.type==='PASS'&&G.phase==='PLAY'&&!G.grace&&G.turn===ix&&G.drawn&&!G.drawStack){if(p.hand.length>=8&&hp(p.hand,G.top,G.suit,0))return;G.drawn=0;al(`${p.name} はパス`);ts('c');G.turn=(G.turn+G.dir+G.players.length)%G.players.length;return sy()}
   if(d.type==='DOSUN'&&G.phase==='PLAY'){if(!canDosunPlayer(p))return;clearTimeout(grt);G.grace=0;G.phase='COUNTER_WAIT';G.dosunBy=pi;G.dosunVal=G.top.v;al(`🔥 ${p.name}「どすん！」宣言！`);ts('d');tc('dosun',`${p.name} の一撃！`,G.isOpening?'開幕どすん！！':'どすん！！',`場札「${lb(G.top.v)}」と一致！`);sy();setTimeout(()=>{if(G.phase==='COUNTER_WAIT')fin(null)},4500);return}
   if(d.type==='COUNTER'&&G.phase==='COUNTER_WAIT'&&pi!==G.dosunBy&&hs(p.hand)===G.dosunVal)fin(pi);
 }
