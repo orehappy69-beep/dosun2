@@ -111,7 +111,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div id="rm" class="md hid" style="z-index:80" onclick="if(event.target===this)clR()">
   <div class="box" style="max-height:85vh;overflow-y:auto;text-align:left">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="color:#fbbf24">📖 「どすん！」ルール</h3><button class="bs" onclick="clR()" style="width:auto;padding:4px 10px;margin:0;font-size:12px">✕</button></div>
-    <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（出さずにパスも可）。</li><li>山札が0枚になると、場の一番上以外の捨て札をシャッフルして山札に補充します。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（山札から引いたターンやツードロー被弾ターン中は不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
+    <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（あえて出さずにパスして手札合計を温存する駆け引きも可）。</li><li>山札が0枚になると、場の一番上以外の捨て札をシャッフルして山札に補充します。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（山札から引いたターンやツードロー被弾ターン中は不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
     <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー／次の人が「2」を出せば<b>＋4枚・＋6枚…と累積して返せる</b>！引いた人はそのターン終了＆どすん不可）</li><li><b>8</b>：いつでも出せて<b>1つ〜4つの複数クラス（♠・♥・♦・♣）を自由に組み合わせて指定可能</b>（色替え）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
     <div class="rs"><h4>⚡ ちんゆま＆開幕どすん＆どすん返し</h4><ul><li><b>ちんゆま</b>：初期3枚が全て絵札（J/Q/K）なら引き直し可。</li><li><b>開幕どすん！</b>：最初の1枚目と一致で他全員から100pt総取り。</li><li><b>どすん返し！</b>：どすん宣言直後に同じ合計値ならカウンター成功（<b>+200pt・2倍</b>）。</li></ul></div>
     <div class="rs" style="border-color:#ef4444"><h4 style="color:#fca5a5">👁️ 8枚以上ペナルティ</h4><ul><li><b>8枚以上</b>の間は全員に<b>手札公開</b>。さらに出せる札がある時は引く・パスが禁止され<b>強制的に1枚出す</b>必要があります。</li></ul></div>
@@ -184,10 +184,12 @@ function sc(){
       }
       const pl=[];if(cur.hand.length>1)cur.hand.forEach((c,i)=>{if(cp(c,G.top,G.suit,0))pl.push({c,i})});
       const sm=hs(cur.hand),mp=cur.hand.length>=8&&pl.length>0;
-      if(!G.drawn&&!mp&&(pl.length===0||(sm<=8&&cur.hand.length<=3&&Math.random()<.35)))return hd({peer:cur.id},{type:'DRAW'});
+      if(!G.drawn&&!mp&&(pl.length===0||(sm<=8&&cur.hand.length<=3&&Math.random()<.4)))return hd({peer:cur.id},{type:'DRAW'});
       if(pl.length===0)return hd({peer:cur.id},{type:'PASS'});
       pl.sort((a,b)=>{const ra=sm-a.c.v,rb=sm-b.c.v;return((ra>=1&&ra<=13)?Math.abs(7-ra):100+ra)-((rb>=1&&rb<=13)?Math.abs(7-rb):100+rb)});
       const pk=pl[0];
+      const remAfter=sm-pk.c.v;
+      if(!mp&&sm>=1&&sm<=13&&(remAfter<1||remAfter>13)&&Math.random()<.65)return hd({peer:cur.id},{type:'PASS'});
       if(pk.c.v===8){const rem=cur.hand.filter((_,i)=>i!==pk.i);const uniq=[...new Set(rem.map(c=>c.s))];const ns=uniq.length?uniq:[...S];hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:ns})}
       else hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i});
     },850);
@@ -278,7 +280,7 @@ function hd(c,d){
       for(let i=0;i<cnt;i++){const nc=drawOne();if(nc){p.hand.push(nc);dc2++}}
       G.drawStack=0;
       if(dc2)G.drawLockId=p.id;
-      al(dc2?`💥 ${p.name} が累積ツードローで${dc2}枚引いた！（ターン終了）`:`山札・捨て札が空で引けず！`);
+      al(dc2?`💥 ${p.name} が累積ツードローで${dc2}枚引いた！`:`山札・捨て札が空で引けず！`);
       ts(p.hand.length>=8?'w':'c');
       G.turn=(G.turn+G.dir+G.players.length)%G.players.length;
       return sy();
@@ -314,13 +316,13 @@ function rd(){
   }).join('');
   if(G.top){$('tc').innerHTML=`<div class="cd ${G.top.s==='♥'||G.top.s==='♦'?'red':''}"><div>${G.top.s}</div><div style="font-size:22px">${lb(G.top.v)}</div></div>`;$('so').textContent=G.drawStack>0?`⚠️ ツードロー累積中：＋${G.drawStack}枚`:G.top.v===8?`指定: ${suitLabel(G.suit)}`:''}
   const oneCard=mt&&me.hand.length<=1;
-  $('ti').textContent=G.phase==='PLAY'?`${G.players[G.turn].name} の番`+(G.drawStack>0?`（累積＋${G.drawStack}枚：2で返すか引く）`:oneCard?'（残り1枚は出せないため引く）':G.drawn?'（ドロー済：出すかパス）':''):G.phase==='MULLIGAN'?'✨ ちんゆま確認中...':G.phase;
+  $('ti').textContent=G.phase==='PLAY'?`${G.players[G.turn].name} の番`:G.phase==='MULLIGAN'?'✨ ちんゆま確認中...':G.phase;
   const sm=hs(me.hand),meEx=me.hand.length>=8,mp=mt&&!G.drawStack&&meEx&&hp(me.hand,G.top,G.suit,0),drawLocked=isDrawLocked(id);
   $('hl').textContent=meEx?'手札(👁️公開中)':oneCard?'あなたの手札(残り1枚は出せません)':'あなたの手札';$('sm').textContent=`合計:${sm}`+(sm>=1&&sm<=13&&!drawLocked?' 🔥どすん圏内':'');
   $('stW').classList.toggle('hid',!(mt&&G.drawStack>0));
   if(mt&&G.drawStack>0)$('stW').textContent=`⚠️ 累積ツードロー発生中（現在 ＋${G.drawStack}枚）！「2」を出して返すか、まとめて引いてください`;
   $('fw').classList.toggle('hid',!mp);$('dsB').classList.toggle('hid',!canDosunPlayer(me));$('ctB').classList.toggle('hid',!(G.phase==='COUNTER_WAIT'&&G.dosunBy!==id&&sm===G.dosunVal));
-  $('drB').textContent=G.drawStack>0?`累積＋${G.drawStack}枚を引く（ターン終了）`:'山札から1枚引く';
+  $('drB').textContent=G.drawStack>0?`累積＋${G.drawStack}枚を引く`:'山札から1枚引く';
   $('drB').classList.toggle('hid',!mt||mp||!!G.drawn);
   $('psB').classList.toggle('hid',!mt||mp||!G.drawn||G.drawStack>0);
   $('ha').innerHTML=me.hand.map((c,i)=>{const ok=mt&&me.hand.length>1&&cp(c,G.top,G.suit,G.drawStack);return `<div class="cd ${c.s==='♥'||c.s==='♦'?'red':''} ${ok?'ok':''}" onclick="${ok?`ck(${i})`:''}"><div>${c.s}</div><div style="font-size:22px">${lb(c.v)}</div></div>`}).join('');
