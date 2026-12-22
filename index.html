@@ -112,7 +112,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <div class="box" style="max-height:85vh;overflow-y:auto;text-align:left">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="color:#fbbf24">📖 「どすん！」ルール</h3><button class="bs" onclick="clR()" style="width:auto;padding:4px 10px;margin:0;font-size:12px">✕</button></div>
     <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（あえて出さずにパスして手札合計を温存する駆け引きも可）。</li><li>山札が0枚になると、場の一番上以外の捨て札をシャッフルして山札に補充します。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（ただし山札からドローした人は、誰かがカードを出して捨て札が変わるまでどすん不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
-    <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー／次の人が「2」を出せば<b>＋4枚・＋6枚…と累積して返せる</b>！引いた人はそのターン終了＆捨て札が変わるまでどすん不可）</li><li><b>8</b>：いつでも出せて<b>1つ〜4つの複数クラス（♠・♥・♦・♣）を自由に組み合わせて指定可能</b>（色替え）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
+    <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー／次の人が「2」を出せば<b>＋4枚・＋6枚…と累積して返せる</b>！引いた人はそのターン終了＆捨て札が変わるまでどすん不可）</li><li><b>8</b>：いつでも出せて<b>1つ〜4つの複数クラス（♠・♥・♦・♣）を自由に組み合わせて指定可能</b>（色替え／開幕1枚目が8のときは「なんでもいい」扱い）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
     <div class="rs"><h4>⚡ ちんゆま＆開幕どすん＆どすん返し</h4><ul><li><b>ちんゆま</b>：初期3枚が全て絵札（J/Q/K）なら引き直し可。</li><li><b>開幕どすん！</b>：最初の1枚目と一致で他全員から100pt総取り。</li><li><b>どすん返し！</b>：どすん宣言直後に同じ合計値ならカウンター成功（<b>+200pt・2倍</b>）。</li></ul></div>
     <div class="rs" style="border-color:#ef4444"><h4 style="color:#fca5a5">👁️ 8枚以上ペナルティ</h4><ul><li><b>8枚以上</b>の間は全員に<b>手札公開</b>。さらに出せる札がある時は引く・パスが禁止され<b>強制的に1枚出す</b>必要があります。</li></ul></div>
     <button class="bp" onclick="clR()" style="margin:0">閉じる</button>
@@ -242,7 +242,14 @@ function stR(nr){
   }
   sy();
 }
-function flp(){G.phase='PLAY';G.drawn=0;G.drawLockedIds=[];G.drawStack=0;G.top=drawOne();G.suit=[G.top.s];G.lastBy='DECK';G.isOpening=1;al(`最初の1枚は ${G.top.s}${lb(G.top.v)}！開幕どすん判定！`);ts('sp');startGraceIfNeeded()}
+function flp(){
+  G.phase='PLAY';G.drawn=0;G.drawLockedIds=[];G.drawStack=0;
+  G.top=drawOne();
+  G.suit=G.top.v===8?[...S]:[G.top.s];
+  G.lastBy='DECK';G.isOpening=1;
+  al(`最初の1枚は ${G.top.s}${lb(G.top.v)}`+(G.top.v===8?'（なんでもいい）':'')+`！開幕どすん判定！`);
+  ts('sp');startGraceIfNeeded();
+}
 function hd(c,d){
   const pi=c.peer;
   if(d.type==='JOIN'){if(G.phase!=='WAIT'||G.players.length>=4)return;if(!cn.includes(c))cn.push(c);if(!G.players.some(p=>p.id===pi))G.players.push({id:pi,name:d.name,hand:[],pts:0,cpu:0});ts('sp');return sy()}
