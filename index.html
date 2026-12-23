@@ -43,11 +43,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .bk-row{display:flex;align-items:center;margin-top:5px;padding-left:6px;min-height:28px;flex-wrap:wrap}
 .bk{width:19px;height:27px;border-radius:3px;border:1.5px solid #f8fafc;background:repeating-linear-gradient(45deg,#dc2626,#dc2626 3px,#991b1b 3px,#991b1b 6px);margin-left:-6px;box-shadow:0 2px 4px rgba(0,0,0,.6);flex-shrink:0}
 .oc{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;padding-top:4px;border-top:1px dashed #7f1d1d}
-.mc{background:#fff;color:#0f172a;border-radius:4px;padding:2px 4px;font-size:11px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.5)}.mc.red{color:#dc2626}
+.mc{background:#fff;color:#0f172a;border-radius:4px;padding:2px 4px;font-size:11px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.5)}.mc.red{color:#dc2626}.mc.jk{background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fde047}.mc.jk.red{color:#fca5a5}
 .wb{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:8px;padding:7px;font-size:12px;font-weight:700;text-align:center;margin-bottom:7px}
 .fld{background:#064e3b;border:3px solid #047857;border-radius:14px;padding:14px;text-align:center;margin-bottom:10px}
 .cd{display:inline-flex;flex-direction:column;justify-content:space-between;width:62px;height:88px;background:#fff;color:#0f172a;border-radius:8px;padding:5px;font-weight:800;font-size:17px;user-select:none;margin:3px}
-.cd.red{color:#dc2626}.cd.ok{outline:3px solid #fbbf24;transform:translateY(-6px);cursor:pointer}
+.cd.red{color:#dc2626}.cd.jk{background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fde047;border:1.5px solid #a855f7}.cd.jk.red{color:#fda4af;border-color:#f43f5e}.cd.ok{outline:3px solid #fbbf24;transform:translateY(-6px);cursor:pointer}
 .hd{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:98px;margin:6px 0}
 .lg{background:#0f172a;border-radius:8px;padding:7px;font-size:11px;color:#cbd5e1;height:62px;overflow-y:auto}
 .md{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
@@ -79,7 +79,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </div>
 
 <div id="wait" class="box hid">
-  <div class="ab"><button class="tb" style="color:#a7f3d0" onclick="opR()">📖 ルール</button><button class="tb b-t" style="color:#38bdf8" onclick="tgB()">🎵 BGM ON</button><button class="tb s-t" onclick="tgS()">🔊 SE ON</button></div>
+  <div class="ab"><button class="tb" style="color:#a7f3d0" onclick="opR()">📖 ルール</button><button class="tb b-t" style="color:#38bdf8" onclick="tgB()">🎵 BGM ON</button><button class="tb s-t" style="color:#38bdf8" onclick="tgS()">🔊 SE ON</button></div>
   <h1>待機室</h1><p class="sub">部屋番号: <strong id="dr" style="font-size:22px;color:#fbbf24;letter-spacing:3px"></strong></p>
   <div id="ml" style="margin-bottom:10px"></div>
   <button class="bg" onclick="cpI()">📋 招待文＋URLをコピー</button>
@@ -95,7 +95,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <div id="pa" class="pls"></div>
   <div class="fld"><div style="font-size:12px;color:#a7f3d0;margin-bottom:4px" id="ti"></div><div id="tc"></div><div id="so" style="font-size:13px;font-weight:700;color:#fde047;margin-top:4px"></div></div>
   <div>
-    <div id="stW" class="wb hid">⚠️ 累積ツードロー発生中！「2」を出して返すか、まとめて引いてください</div>
+    <div id="stW" class="wb hid">⚠️ 累積ツードロー発生中！「2」か「ジョーカー」を出して返すか、まとめて引いてください</div>
     <div id="fw" class="wb hid">⚠️ 手札8枚以上（公開中）！出せる札があるため必ず1枚出してください</div>
     <button id="dsB" class="br hid" onclick="sa({type:'DOSUN'})">🔥 どすん！！宣言（勝利）</button>
     <button id="ctB" class="br hid" onclick="sa({type:'COUNTER'})">⚡ どすん返し！！（2倍）</button>
@@ -111,8 +111,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div id="rm" class="md hid" style="z-index:80" onclick="if(event.target===this)clR()">
   <div class="box" style="max-height:85vh;overflow-y:auto;text-align:left">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="color:#fbbf24">📖 「どすん！」ルール</h3><button class="bs" onclick="clR()" style="width:auto;padding:4px 10px;margin:0;font-size:12px">✕</button></div>
-    <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（あえて出さずにパスして手札合計を温存する駆け引きも可）。</li><li>山札が0枚になると、場の一番上以外の捨て札をシャッフルして山札に補充します。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（複数人が同時に宣言する<b>複数ドスン</b>も成立！出した人は全員に100ptずつ支払い／山札からドローした人は捨て札が変わるまで不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
-    <div class="rs"><h4>✨ 特殊カード</h4><ul><li><b>2</b>：次の人に2枚引かせる（ツードロー／次の人が「2」を出せば<b>＋4枚・＋6枚…と累積して返せる</b>！引いた人はそのターン終了＆捨て札が変わるまでどすん不可）</li><li><b>8</b>：いつでも出せて<b>1つ〜4つの複数クラス（♠・♥・♦・♣）を自由に組み合わせて指定可能</b>（色替え／開幕1枚目が8のときは「なんでもいい」扱い）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
+    <div class="rs"><h4>🔥 基本＆どすん！勝利</h4><ul><li>初期手札<b>3枚</b>（A=1, J=11, Q=12, K=13, <b>ジョーカー=0</b>）。</li><li>場札と<b>同じ絵柄</b>か<b>同じ数字</b>を出せます（<b>残り1枚のときは場に出せない</b>ため山札から引きます）。山札から1枚引いたあとも、出せる札があれば<b>そのまま出せます</b>（あえて出さずにパスして手札合計を温存する駆け引きも可）。</li><li>山札が0枚になると、場の一番上以外の捨て札をシャッフルして山札に補充します。</li><li>他人が出した数字と<b>自分の手札合計が一致</b>で割り込み<b>「どすん！」勝利（+100pt）</b>（複数人が同時に宣言する<b>複数ドスン</b>も成立！出した人は全員に100ptずつ支払い／山札からドローした人は捨て札が変わるまで不可）。</li><li>次Rは前回どすんされた人から開始。</li></ul></div>
+    <div class="rs"><h4>✨ 特殊カード＆ジョーカー</h4><ul><li><b>ジョーカー（黒・赤 2枚）</b>：<b>ツードロー累積中のみ</b>場に出せる回避専用カード（通常時は出せない／手札時は0点）。出すと自分は引かずに<b>累積枚数を維持したまま次の人へ回す</b>（次の人は「2」か「ジョーカー」を出せばさらに次へ回せる）。また、ジョーカーが場に出ている間の場札判定は<b>ジョーカーの下のカードに準じます</b>。</li><li><b>2</b>：次の人に2枚引かせる（ツードロー／次の人が「2」や「ジョーカー」を出せば<b>＋4枚・＋6枚…と累積して返せる</b>！引いた人はそのターン終了＆捨て札が変わるまでどすん不可）</li><li><b>8</b>：いつでも出せて<b>1つ〜4つの複数クラス（♠・♥・♦・♣）を自由に組み合わせて指定可能</b>（色替え／開幕1枚目が8のときは「なんでもいい」扱い）</li><li><b>11</b>：順番逆回り（3〜4人時のみ／2人時は効果なし）</li><li><b>12</b>：次の人を1回飛ばす（スキップ）</li></ul></div>
     <div class="rs"><h4>⚡ ちんゆま＆開幕どすん＆どすん返し</h4><ul><li><b>ちんゆま</b>：初期3枚が全て絵札（J/Q/K）なら引き直し可。</li><li><b>開幕どすん！</b>：最初の1枚目と一致で他全員から100pt総取り（複数同時成立時は他全員から100ptずつ分配）。</li><li><b>どすん返し！</b>：どすん宣言直後に同じ合計値ならカウンター成功（<b>+200pt・2倍</b>）。</li></ul></div>
     <div class="rs" style="border-color:#ef4444"><h4 style="color:#fca5a5">👁️ 8枚以上ペナルティ</h4><ul><li><b>8枚以上</b>の間は全員に<b>手札公開</b>。さらに出せる札がある時は引く・パスが禁止され<b>強制的に1枚出す</b>必要があります。</li></ul></div>
     <button class="bp" onclick="clR()" style="margin:0">閉じる</button>
@@ -148,8 +148,8 @@ window.onload=()=>{
   try{const sn=localStorage.getItem('dosun_nm');if(sn)$('nm').value=sn}catch(e){}
 };
 function gn(){const v=$('nm').value.trim()||'プレイヤー';try{localStorage.setItem('dosun_nm',v)}catch(e){}return v}
-function stS(n){nm=gn();ih=1;sl=1;id='h1';const cnms=['CPU赤','CPU青','CPU緑'],pls=[{id,name:nm,hand:[],pts:0,cpu:0,off:0}];for(let i=0;i<n;i++)pls.push({id:'c'+i,name:cnms[i],hand:[],pts:0,cpu:1,off:0});G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,drawLockedIds:[],drawStack:0,grace:0,deck:[],disc:[],top:null,suit:null,lastBy:null,players:pls,logs:[],loserId:null,dosunList:[],dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};$('lobby').classList.add('hid');stR(1)}
-function mkR(){nm=gn();ih=1;sl=0;rc=String(Math.floor(1000+Math.random()*9000));$('st').textContent='作成中...';pr=new Peer(PX+rc);pr.on('open',i=>{id=i;G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,drawLockedIds:[],drawStack:0,grace:0,deck:[],disc:[],top:null,suit:null,lastBy:null,players:[{id,name:nm,hand:[],pts:0,cpu:0,off:0}],logs:[],loserId:null,dosunList:[],dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};sw()});pr.on('connection',c=>{
+function stS(n){nm=gn();ih=1;sl=1;id='h1';const cnms=['CPU赤','CPU青','CPU緑'],pls=[{id,name:nm,hand:[],pts:0,cpu:0,off:0}];for(let i=0;i<n;i++)pls.push({id:'c'+i,name:cnms[i],hand:[],pts:0,cpu:1,off:0});G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,drawLockedIds:[],drawStack:0,grace:0,deck:[],disc:[],top:null,eff:null,suit:null,lastBy:null,players:pls,logs:[],loserId:null,dosunList:[],dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};$('lobby').classList.add('hid');stR(1)}
+function mkR(){nm=gn();ih=1;sl=0;rc=String(Math.floor(1000+Math.random()*9000));$('st').textContent='作成中...';pr=new Peer(PX+rc);pr.on('open',i=>{id=i;G={phase:'WAIT',round:1,dir:1,turn:0,drawn:0,drawLockedIds:[],drawStack:0,grace:0,deck:[],disc:[],top:null,eff:null,suit:null,lastBy:null,players:[{id,name:nm,hand:[],pts:0,cpu:0,off:0}],logs:[],loserId:null,dosunList:[],dosunVal:null,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};sw()});pr.on('connection',c=>{
   c.on('data',d=>hd(c,d));
   c.on('close',()=>{
     cn=cn.filter(x=>x!==c);
@@ -174,9 +174,11 @@ function remapId(oldId,newId){
   if(G.rps&&oldId in G.rps){G.rps[newId]=G.rps[oldId];delete G.rps[oldId]}
 }
 const isDrawLocked=pid=>G&&['PLAY','COUNTER_WAIT'].includes(G.phase)&&Array.isArray(G.drawLockedIds)&&G.drawLockedIds.includes(pid);
+const effCard=()=>G&&(G.eff||G.top);
 function canDosunPlayer(p){
-  if(!G||!G.top||G.lastBy===p.id||isDrawLocked(p.id))return false;
-  if(G.phase==='PLAY')return hs(p.hand)===G.top.v;
+  const ef=effCard();
+  if(!G||!ef||G.lastBy===p.id||isDrawLocked(p.id))return false;
+  if(G.phase==='PLAY')return hs(p.hand)===ef.v;
   if(G.phase==='COUNTER_WAIT')return !G.dosunList.includes(p.id)&&hs(p.hand)===G.dosunVal;
   return false;
 }
@@ -198,7 +200,8 @@ function sc(){
     if(c)cdt=setTimeout(()=>{if(G.phase==='COUNTER_WAIT')hd({peer:c.id},{type:'COUNTER'})},1100);
     return;
   }
-  if(G.phase==='PLAY'&&G.top){
+  const ef=effCard();
+  if(G.phase==='PLAY'&&ef){
     const humanCanDosun=G.players.some(p=>!p.cpu&&canDosunPlayer(p));
     const dc=G.players.find(p=>p.cpu&&canDosunPlayer(p));
     if(dc){
@@ -209,11 +212,15 @@ function sc(){
     if(cur&&cur.cpu)ct=setTimeout(()=>{
       if(G.phase!=='PLAY'||G.grace||G.players[G.turn].id!==cur.id)return;
       if(G.drawStack>0){
-        const twoIdx=cur.hand.length>1?cur.hand.findIndex(c=>c.v===2):-1;
-        if(twoIdx>=0)return hd({peer:cur.id},{type:'PLAY_CARD',idx:twoIdx});
+        if(cur.hand.length>1){
+          const jkIdx=cur.hand.findIndex(c=>c.s==='JK');
+          if(jkIdx>=0)return hd({peer:cur.id},{type:'PLAY_CARD',idx:jkIdx});
+          const twoIdx=cur.hand.findIndex(c=>c.v===2);
+          if(twoIdx>=0)return hd({peer:cur.id},{type:'PLAY_CARD',idx:twoIdx});
+        }
         return hd({peer:cur.id},{type:'DRAW'});
       }
-      const pl=[];if(cur.hand.length>1)cur.hand.forEach((c,i)=>{if(cp(c,G.top,G.suit,0))pl.push({c,i})});
+      const pl=[];if(cur.hand.length>1)cur.hand.forEach((c,i)=>{if(cp(c,ef,G.suit,0))pl.push({c,i})});
       const sm=hs(cur.hand),mp=cur.hand.length>=8&&pl.length>0;
       if(!G.drawn&&!mp&&(pl.length===0||(sm<=8&&cur.hand.length<=3&&Math.random()<.4)))return hd({peer:cur.id},{type:'DRAW'});
       if(pl.length===0)return hd({peer:cur.id},{type:'PASS'});
@@ -221,13 +228,18 @@ function sc(){
       const pk=pl[0];
       const remAfter=sm-pk.c.v;
       if(!mp&&sm>=1&&sm<=13&&(remAfter<1||remAfter>13)&&Math.random()<.65)return hd({peer:cur.id},{type:'PASS'});
-      if(pk.c.v===8){const rem=cur.hand.filter((_,i)=>i!==pk.i);const uniq=[...new Set(rem.map(c=>c.s))];const ns=uniq.length?uniq:[...S];hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:ns})}
+      if(pk.c.v===8){const rem=cur.hand.filter((_,i)=>i!==pk.i);const uniq=[...new Set(rem.filter(c=>c.s!=='JK').map(c=>c.s))];const ns=uniq.length?uniq:[...S];hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:ns})}
       else hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i});
     },850);
   }
 }
 function shf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function mdk(){let d=[];for(let s of S)for(let v=1;v<=13;v++)d.push({s,v});return shf(d)}
+function mdk(){
+  let d=[];
+  for(let s of S)for(let v=1;v<=13;v++)d.push({s,v});
+  d.push({s:'JK',v:0,c:'BLK'},{s:'JK',v:0,c:'RED'});
+  return shf(d);
+}
 function drawOne(){
   if(!G.deck.length&&G.disc.length){
     G.deck=shf(G.disc.splice(0));
@@ -235,7 +247,10 @@ function drawOne(){
   }
   return G.deck.pop()||null;
 }
-const lb=v=>v===1?'A':v===11?'J':v===12?'Q':v===13?'K':v,hs=h=>h.reduce((a,c)=>a+c.v,0),iaf=h=>h.length===3&&h.every(c=>c.v>=11);
+const isJk=c=>c&&c.s==='JK';
+const isRed=c=>c&&(isJk(c)?c.c==='RED':(c.s==='♥'||c.s==='♦'));
+const cardText=c=>!c?'':isJk(c)?(c.c==='RED'?'赤🃏':'黒🃏'):`${c.s}${lb(c.v)}`;
+const lb=v=>v===0?'JK':v===1?'A':v===11?'J':v===12?'Q':v===13?'K':v,hs=h=>h.reduce((a,c)=>a+c.v,0),iaf=h=>h.length===3&&h.every(c=>c.v>=11);
 function suitLabel(s){
   if(Array.isArray(s)){
     const ord=S.filter(x=>s.includes(x));
@@ -245,7 +260,8 @@ function suitLabel(s){
 }
 function cp(c,t,s,stk=0){
   if(!t)return 0;
-  if(stk>0)return c.v===2;
+  if(stk>0)return isJk(c)||c.v===2;
+  if(isJk(c))return 0;
   if(c.v===8||c.v===t.v)return 1;
   if(Array.isArray(s))return s.includes(c.s);
   if(s==='ANY')return 1;
@@ -257,7 +273,7 @@ const hp=(h,t,s,stk=0)=>h.length>1&&h.some(c=>cp(c,t,s,stk));
 function al(m){G.logs.unshift(m);if(G.logs.length>20)G.logs.pop()}
 function hSt(){if(G.players.length<2||G.players.length>4)return alert('2〜4人で開始');stR(1)}
 function stR(nr){
-  clearTimeout(grt);G.deck=mdk();G.disc=[];G.dir=1;G.drawn=0;G.drawLockedIds=[];G.drawStack=0;G.grace=0;G.top=null;G.suit=null;G.lastBy=null;G.dosunList=[];G.dosunVal=null;G.isOpening=0;G.rps={};
+  clearTimeout(grt);G.deck=mdk();G.disc=[];G.dir=1;G.drawn=0;G.drawLockedIds=[];G.drawStack=0;G.grace=0;G.top=null;G.eff=null;G.suit=null;G.lastBy=null;G.dosunList=[];G.dosunVal=null;G.isOpening=0;G.rps={};
   G.players.forEach(p=>{p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];p.md=0});
   const chy=G.players.filter(p=>iaf(p.hand));
   if(chy.length){
@@ -275,10 +291,12 @@ function stR(nr){
 }
 function flp(){
   G.phase='PLAY';G.drawn=0;G.drawLockedIds=[];G.drawStack=0;G.dosunList=[];
-  G.top=drawOne();
+  let c=drawOne();
+  while(c&&isJk(c)){G.deck.unshift(c);c=drawOne()}
+  G.top=c;G.eff=c;
   G.suit=G.top.v===8?[...S]:[G.top.s];
   G.lastBy='DECK';G.isOpening=1;
-  al(`最初の1枚は ${G.top.s}${lb(G.top.v)}`+(G.top.v===8?'（なんでもいい）':'')+`！開幕どすん判定！`);
+  al(`最初の1枚は ${cardText(G.top)}`+(G.top.v===8?'（なんでもいい）':'')+`！開幕どすん判定！`);
   ts('sp');startGraceIfNeeded();
 }
 function hd(c,d){
@@ -303,29 +321,36 @@ function hd(c,d){
   if(d.type==='PLAY_CARD'&&G.phase==='PLAY'&&!G.grace&&G.turn===ix){
     if(p.hand.length<=1)return;
     const cd=p.hand[d.idx];
-    if(!cd||!cp(cd,G.top,G.suit,G.drawStack))return;
+    const ef=effCard();
+    if(!cd||!cp(cd,ef,G.suit,G.drawStack))return;
     p.hand.splice(d.idx,1);if(G.top)G.disc.push(G.top);
     G.top=cd;
-    if(cd.v===8){
-      const arr=Array.isArray(d.newSuit)?S.filter(x=>d.newSuit.includes(x)):[];
-      G.suit=arr.length?arr:[cd.s];
-    }else{
-      G.suit=[cd.s];
-    }
     G.lastBy=pi;G.isOpening=0;G.drawn=0;G.drawLockedIds=[];
-    let st=1,sn=[2,8,11,12].includes(cd.v)?'sp':'c';
-    if(cd.v===2){
-      G.drawStack=(G.drawStack||0)+2;
-      al(`${p.name}: ${cd.s}2（ツードロー累積 ＋${G.drawStack}枚！）`);
+    let st=1,sn=(isJk(cd)||[2,8,11,12].includes(cd.v))?'sp':'c';
+    if(isJk(cd)){
+      al(`🃏 ${p.name}: ${cardText(cd)} でツードロー回避！（累積 ＋${G.drawStack}枚を次の人へパス！）`);
     }else{
-      al(`${p.name}: ${cd.s}${lb(cd.v)}`+(cd.v===8?`(${suitLabel(G.suit)})`:''));
+      G.eff=cd;
+      if(cd.v===8){
+        const arr=Array.isArray(d.newSuit)?S.filter(x=>d.newSuit.includes(x)):[];
+        G.suit=arr.length?arr:[cd.s];
+      }else{
+        G.suit=[cd.s];
+      }
+      if(cd.v===2){
+        G.drawStack=(G.drawStack||0)+2;
+        al(`${p.name}: ${cd.s}2（ツードロー累積 ＋${G.drawStack}枚！）`);
+      }else{
+        al(`${p.name}: ${cd.s}${lb(cd.v)}`+(cd.v===8?`(${suitLabel(G.suit)})`:''));
+      }
+      if(cd.v===11&&G.players.length>=3){G.dir*=-1;al('リバース！')}
+      if(cd.v===12){st=2;al('スキップ！')}
     }
-    if(cd.v===11&&G.players.length>=3){G.dir*=-1;al('リバース！')}
-    if(cd.v===12){st=2;al('スキップ！')}
     G.turn=(G.turn+G.dir*st+G.players.length*4)%G.players.length;
     ts(sn);startGraceIfNeeded();return sy();
   }
   if(d.type==='DRAW'&&G.phase==='PLAY'&&!G.grace&&G.turn===ix&&!G.drawn){
+    const ef=effCard();
     if(G.drawStack>0){
       const cnt=G.drawStack;let dc2=0;
       for(let i=0;i<cnt;i++){const nc=drawOne();if(nc){p.hand.push(nc);dc2++}}
@@ -336,19 +361,20 @@ function hd(c,d){
       G.turn=(G.turn+G.dir+G.players.length)%G.players.length;
       return sy();
     }
-    if(p.hand.length>=8&&hp(p.hand,G.top,G.suit,0))return;
+    if(p.hand.length>=8&&hp(p.hand,ef,G.suit,0))return;
     const nc=drawOne();
     if(nc){p.hand.push(nc);if(!G.drawLockedIds.includes(p.id))G.drawLockedIds.push(p.id);al(`${p.name} が1枚引いた`+(p.hand.length===8?'(手札公開!)':''));}
     else{al(`山札・捨て札が空で引けない！`);}
     G.drawn=1;ts(p.hand.length>=8?'w':'c');return sy();
   }
-  if(d.type==='PASS'&&G.phase==='PLAY'&&!G.grace&&G.turn===ix&&G.drawn&&!G.drawStack){if(p.hand.length>=8&&hp(p.hand,G.top,G.suit,0))return;G.drawn=0;al(`${p.name} はパス`);ts('c');G.turn=(G.turn+G.dir+G.players.length)%G.players.length;return sy()}
+  if(d.type==='PASS'&&G.phase==='PLAY'&&!G.grace&&G.turn===ix&&G.drawn&&!G.drawStack){const ef=effCard();if(p.hand.length>=8&&hp(p.hand,ef,G.suit,0))return;G.drawn=0;al(`${p.name} はパス`);ts('c');G.turn=(G.turn+G.dir+G.players.length)%G.players.length;return sy()}
   if(d.type==='DOSUN'&&(G.phase==='PLAY'||G.phase==='COUNTER_WAIT')){
-    if(!canDosunPlayer(p))return;
+    const ef=effCard();
+    if(!canDosunPlayer(p)||!ef)return;
     if(G.phase==='PLAY'){
-      clearTimeout(grt);G.grace=0;G.phase='COUNTER_WAIT';G.dosunList=[pi];G.dosunVal=G.top.v;
+      clearTimeout(grt);G.grace=0;G.phase='COUNTER_WAIT';G.dosunList=[pi];G.dosunVal=ef.v;
       al(`🔥 ${p.name}「どすん！」宣言！`);
-      ts('d');tc('dosun',`${p.name} の一撃！`,G.isOpening?'開幕どすん！！':'どすん！！',`場札「${lb(G.top.v)}」と一致！`);
+      ts('d');tc('dosun',`${p.name} の一撃！`,G.isOpening?'開幕どすん！！':'どすん！！',`場札「${lb(ef.v)}」と一致！`);
       sy();
       setTimeout(()=>{if(G.phase==='COUNTER_WAIT')fin(null)},3600);
       return;
@@ -356,7 +382,7 @@ function hd(c,d){
       G.dosunList.push(pi);
       const names=G.dosunList.map(x=>G.players.find(pl=>pl.id===x)?.name).filter(Boolean).join('・');
       al(`🔥🔥 ${p.name} も同時に「どすん！」宣言！（${G.dosunList.length}人同時ドスン！）`);
-      ts('d');tc('dosun',`${names} 同時宣言！`,`🔥 ${G.dosunList.length}人複数ドスン！！`,`場札「${lb(G.top.v)}」と一致！`);
+      ts('d');tc('dosun',`${names} 同時宣言！`,`🔥 ${G.dosunList.length}人複数ドスン！！`,`場札「${lb(ef.v)}」と一致！`);
       return sy();
     }
   }
@@ -396,25 +422,39 @@ function fin(ci){
   }
   al(G.resText.replace(/\n/g,' / '));sy();
 }
+function renderCardHTML(c,ok=0,idx=-1){
+  const jk=isJk(c),red=isRed(c);
+  const topTxt=jk?'🃏':'<div>'+c.s+'</div>';
+  const botTxt=jk?'<div style="font-size:15px">JOKER</div>':`<div style="font-size:22px">${lb(c.v)}</div>`;
+  return `<div class="cd ${jk?'jk':''} ${red?'red':''} ${ok?'ok':''}" ${ok&&idx>=0?`onclick="ck(${idx})"`:''}>${jk?`<div style="font-size:20px">🃏</div>${botTxt}`:`${topTxt}${botTxt}`}</div>`;
+}
 function rd(){
   if(!G)return;ub();if(G.sfxId&&G.sfxId!==ls){ls=G.sfxId;sfx(G.sfx)}if(G.ciId&&G.ciId!==lc){lc=G.ciId;sci(G.ci)}
   if(G.phase==='WAIT'){$('ml').innerHTML=G.players.map((p,i)=>`<div class="pc" style="margin-bottom:5px">${i===0?'👑':'👤'} <b>${p.name}</b></div>`).join('');$('wm').textContent=G.players.length<2?'あと1人以上で開始可':'準備OK！';return}
   $('wait').classList.add('hid');$('game').classList.remove('hid');$('rb').textContent='R'+G.round;$('db').textContent=G.dir===1?'↻':'↺';$('dk').textContent=`山:${G.deck.length}(捨:${G.disc.length})`;
   const me=G.players.find(p=>p.id===id),mi=G.players.findIndex(p=>p.id===id),mt=G.phase==='PLAY'&&!G.grace&&G.turn===mi;
+  const ef=effCard();
   $('pa').innerHTML=G.players.map((p,i)=>{
     const ex=p.hand.length>=8;
     const cardsView=ex
-      ?`<div style="color:#fca5a5;font-weight:700;margin-top:3px">👁️公開中(計:${hs(p.hand)})</div><div class="oc">${p.hand.map(c=>`<span class="mc ${c.s==='♥'||c.s==='♦'?'red':''}">${c.s}${lb(c.v)}</span>`).join('')}</div>`
+      ?`<div style="color:#fca5a5;font-weight:700;margin-top:3px">👁️公開中(計:${hs(p.hand)})</div><div class="oc">${p.hand.map(c=>`<span class="mc ${isJk(c)?'jk':''} ${isRed(c)?'red':''}">${cardText(c)}</span>`).join('')}</div>`
       :`<div class="bk-row">${Array(p.hand.length).fill('<span class="bk"></span>').join('')}</div>`;
     return `<div class="pc ${G.turn===i&&G.phase==='PLAY'?'turn':''} ${ex?'exp':''} ${p.off?'dc':''}"><div style="display:flex;justify-content:space-between"><b>${p.off?'📡':p.cpu?'🤖':''}${p.name}</b><span><b>${p.pts}pt</b> (${p.hand.length}枚)</span></div>${cardsView}</div>`;
   }).join('');
-  if(G.top){$('tc').innerHTML=`<div class="cd ${G.top.s==='♥'||G.top.s==='♦'?'red':''}"><div>${G.top.s}</div><div style="font-size:22px">${lb(G.top.v)}</div></div>`;$('so').textContent=G.drawStack>0?`⚠️ ツードロー累積中：＋${G.drawStack}枚`:G.top.v===8?`指定: ${suitLabel(G.suit)}`:''}
+  if(G.top){
+    $('tc').innerHTML=renderCardHTML(G.top);
+    const notes=[];
+    if(isJk(G.top)&&ef)notes.push(`有効カード: ${cardText(ef)}`);
+    if(G.drawStack>0)notes.push(`⚠️ ツードロー累積中：＋${G.drawStack}枚`);
+    else if(ef&&ef.v===8)notes.push(`指定: ${suitLabel(G.suit)}`);
+    $('so').textContent=notes.join(' ／ ');
+  }
   const oneCard=mt&&me.hand.length<=1;
   $('ti').textContent=G.phase==='PLAY'?`${G.players[G.turn].name} の番`+(G.players[G.turn].off?'（切断中・復帰待ち）':''):G.phase==='MULLIGAN'?'✨ ちんゆま確認中...':G.phase;
-  const sm=hs(me.hand),meEx=me.hand.length>=8,mp=mt&&!G.drawStack&&meEx&&hp(me.hand,G.top,G.suit,0),drawLocked=isDrawLocked(id);
+  const sm=hs(me.hand),meEx=me.hand.length>=8,mp=mt&&!G.drawStack&&meEx&&hp(me.hand,ef,G.suit,0),drawLocked=isDrawLocked(id);
   $('hl').textContent=meEx?'手札(👁️公開中)':oneCard?'あなたの手札(残り1枚は出せません)':'あなたの手札';$('sm').textContent=`合計:${sm}`+(sm>=1&&sm<=13&&!drawLocked?' 🔥どすん圏内':'');
   $('stW').classList.toggle('hid',!(mt&&G.drawStack>0));
-  if(mt&&G.drawStack>0)$('stW').textContent=`⚠️ 累積ツードロー発生中（現在 ＋${G.drawStack}枚）！「2」を出して返すか、まとめて引いてください`;
+  if(mt&&G.drawStack>0)$('stW').textContent=`⚠️ 累積ツードロー発生中（現在 ＋${G.drawStack}枚）！「2」か「ジョーカー」を出して返すか、まとめて引いてください`;
   $('fw').classList.toggle('hid',!mp);
   $('dsB').textContent=G.phase==='COUNTER_WAIT'?'🔥 どすん！！（同時宣言）':'🔥 どすん！！宣言（勝利）';
   $('dsB').classList.toggle('hid',!canDosunPlayer(me));
@@ -422,7 +462,7 @@ function rd(){
   $('drB').textContent=G.drawStack>0?`累積＋${G.drawStack}枚を引く`:'山札から1枚引く';
   $('drB').classList.toggle('hid',!mt||mp||!!G.drawn);
   $('psB').classList.toggle('hid',!mt||mp||!G.drawn||G.drawStack>0);
-  $('ha').innerHTML=me.hand.map((c,i)=>{const ok=mt&&me.hand.length>1&&cp(c,G.top,G.suit,G.drawStack);return `<div class="cd ${c.s==='♥'||c.s==='♦'?'red':''} ${ok?'ok':''}" onclick="${ok?`ck(${i})`:''}"><div>${c.s}</div><div style="font-size:22px">${lb(c.v)}</div></div>`}).join('');
+  $('ha').innerHTML=me.hand.map((c,i)=>{const ok=mt&&me.hand.length>1&&cp(c,ef,G.suit,G.drawStack);return renderCardHTML(c,ok,i)}).join('');
   $('la').innerHTML=G.logs.map(l=>`<div>・${l}</div>`).join('');
   const m=$('md'),mb=$('mb');
   if(G.phase==='MULLIGAN'&&iaf(me.hand)&&!me.md){m.classList.remove('hid');mb.innerHTML=`<h3>✨ ちんゆま！</h3><p style="font-size:13px;margin:8px 0">絵札3枚です。引き直しますか？</p><button class="bp" onclick="sa({type:'MULLIGAN',redraw:1})">ちんゆまする（引き直す）</button><button class="bs" onclick="sa({type:'MULLIGAN',redraw:0})">そのまま</button>`}
