@@ -250,7 +250,7 @@ function cpI(){const u=location.origin+location.pathname+'?room='+rc;navigator.c
 function sa(a){ua();if(ih)hd({peer:id},a);else if(hc)hc.send(a)}
 function ts(k){G.sfx=k;G.sfxId=(G.sfxId||0)+1}
 function tc(k,n,t,d){G.ci={k,n,t,d};G.ciId=(G.ciId||0)+1}
-function sy(){rd();cn.forEach(c=>{if(c.open)c.send({type:'STATE',state:G})});if(sl)sc()}
+function sy(runCpu=1){rd();cn.forEach(c=>{if(c.open)c.send({type:'STATE',state:G})});if(sl&&runCpu)sc()}
 function remapId(oldId,newId){
   if(oldId===newId)return;
   if(G.lastBy===oldId)G.lastBy=newId;
@@ -269,13 +269,23 @@ function startGraceIfNeeded(){
 function sc(){
   clearTimeout(ct);clearTimeout(cdt);if(!G||!sl)return;
   if(G.phase==='MULLIGAN'){
-    const c=G.players.find(p=>p.cpu&&iaf(p.hand)&&!p.md);
-    if(c)ct=setTimeout(()=>{if(G.phase==='MULLIGAN'&&!c.md)hd({peer:c.id},{type:'MULLIGAN',redraw:1})},650);
+    const cpus=G.players.filter(p=>p.cpu&&iaf(p.hand)&&!p.md);
+    if(cpus.length){
+      ct=setTimeout(()=>{
+        if(G.phase!=='MULLIGAN')return;
+        cpus.forEach(c=>{if(!c.md)hd({peer:c.id},{type:'MULLIGAN',redraw:1})});
+      },650);
+    }
     return;
   }
   if(G.phase==='RPS'){
-    const c=G.players.find(p=>p.cpu&&!G.rps[p.id]);
-    if(c)ct=setTimeout(()=>{if(G.phase==='RPS'&&!G.rps[c.id])hd({peer:c.id},{type:'RPS',hand:['G','C','P'][Math.floor(Math.random()*3)]})},400);
+    const cpus=G.players.filter(p=>p.cpu&&!G.rps[p.id]);
+    if(cpus.length){
+      ct=setTimeout(()=>{
+        if(G.phase!=='RPS')return;
+        cpus.forEach(c=>{if(!G.rps[c.id])hd({peer:c.id},{type:'RPS',hand:['G','C','P'][Math.floor(Math.random()*3)]})});
+      },400);
+    }
     return;
   }
   if(G.phase==='COUNTER_WAIT'){
@@ -294,7 +304,7 @@ function sc(){
     if(G.grace)return;
     const cur=G.players[G.turn];
     if(cur&&cur.cpu)ct=setTimeout(()=>{
-      if(G.phase!=='PLAY'||G.grace||G.players[G.turn].id!==cur.id)return;
+      if(!G||G.phase!=='PLAY'||G.grace||G.players[G.turn].id!==cur.id)return;
       const ef2=effCard();
       if(G.drawStack>0){
         if(cur.hand.length>1){
@@ -355,7 +365,7 @@ function hd(c,d){
   if(d.type==='SORT_HAND'){
     if(d.by==='num')p.hand.sort((a,b)=>(numRank(a)-numRank(b))||(suitRank(a)-suitRank(b)));
     else p.hand.sort((a,b)=>(suitRank(a)-suitRank(b))||(numRank(a)-numRank(b)));
-    return sy();
+    return sy(0);
   }
   if(d.type==='MULLIGAN'&&G.phase==='MULLIGAN'){
     if(d.redraw&&iaf(p.hand)){G.deck.push(...p.hand);shf(G.deck);p.hand=[G.deck.pop(),G.deck.pop(),G.deck.pop()];al(`✨ ${p.name} が「ちんゆま」で引き直し`);ts('c')}
