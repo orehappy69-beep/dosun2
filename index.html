@@ -79,7 +79,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </div>
 
 <div id="wait" class="box hid">
-  <div class="ab"><button class="tb" style="color:#a7f3d0" onclick="opR()">📖 ルール</button><button class="tb b-t" style="color:#38bdf8" onclick="tgB()">🎵 BGM ON</button><button class="tb s-t" style="color:#38bdf8" onclick="tgS()">🔊 SE ON</button></div>
+  <div class="ab"><button class="tb" style="color:#a7f3d0" onclick="opR()">📖 ルール</button><button class="tb b-t" style="color:#38bdf8" onclick="tgB()">🎵 BGM ON</button><button class="tb s-t" onclick="tgS()">🔊 SE ON</button></div>
   <h1>待機室</h1><p class="sub">部屋番号: <strong id="dr" style="font-size:22px;color:#fbbf24;letter-spacing:3px"></strong></p>
   <div id="ml" style="margin-bottom:10px"></div>
   <button class="bg" onclick="cpI()">📋 招待文＋URLをコピー</button>
@@ -191,8 +191,16 @@ function startGraceIfNeeded(){
 }
 function sc(){
   clearTimeout(ct);clearTimeout(cdt);if(!G||!sl)return;
-  if(G.phase==='MULLIGAN'){const c=G.players.find(p=>p.cpu&&iaf(p.hand)&&!p.md);if(c)ct=setTimeout(()=>hd({peer:c.id},{type:'MULLIGAN',redraw:1}),650);return}
-  if(G.phase==='RPS'){const c=G.players.find(p=>p.cpu&&!G.rps[p.id]);if(c)ct=setTimeout(()=>hd({peer:c.id},{type:'RPS',hand:['G','C','P'][Math.floor(Math.random()*3)]}),400);return}
+  if(G.phase==='MULLIGAN'){
+    const c=G.players.find(p=>p.cpu&&iaf(p.hand)&&!p.md);
+    if(c)ct=setTimeout(()=>{if(G.phase==='MULLIGAN'&&!c.md)hd({peer:c.id},{type:'MULLIGAN',redraw:1})},650);
+    return;
+  }
+  if(G.phase==='RPS'){
+    const c=G.players.find(p=>p.cpu&&!G.rps[p.id]);
+    if(c)ct=setTimeout(()=>{if(G.phase==='RPS'&&!G.rps[c.id])hd({peer:c.id},{type:'RPS',hand:['G','C','P'][Math.floor(Math.random()*3)]})},400);
+    return;
+  }
   if(G.phase==='COUNTER_WAIT'){
     const dc=G.players.find(p=>p.cpu&&canDosunPlayer(p));
     if(dc){cdt=setTimeout(()=>{if(G.phase==='COUNTER_WAIT'&&canDosunPlayer(dc))hd({peer:dc.id},{type:'DOSUN'})},700);return}
@@ -211,26 +219,29 @@ function sc(){
     const cur=G.players[G.turn];
     if(cur&&cur.cpu)ct=setTimeout(()=>{
       if(G.phase!=='PLAY'||G.grace||G.players[G.turn].id!==cur.id)return;
+      const ef2=effCard();
       if(G.drawStack>0){
         if(cur.hand.length>1){
-          const jkIdx=cur.hand.findIndex(c=>c.s==='JK');
+          const jkIdx=cur.hand.findIndex(c=>isJk(c));
           if(jkIdx>=0)return hd({peer:cur.id},{type:'PLAY_CARD',idx:jkIdx});
           const twoIdx=cur.hand.findIndex(c=>c.v===2);
           if(twoIdx>=0)return hd({peer:cur.id},{type:'PLAY_CARD',idx:twoIdx});
         }
         return hd({peer:cur.id},{type:'DRAW'});
       }
-      const pl=[];if(cur.hand.length>1)cur.hand.forEach((c,i)=>{if(cp(c,ef,G.suit,0))pl.push({c,i})});
+      const pl=[];if(cur.hand.length>1)cur.hand.forEach((c,i)=>{if(cp(c,ef2,G.suit,0))pl.push({c,i})});
       const sm=hs(cur.hand),mp=cur.hand.length>=8&&pl.length>0;
-      if(!G.drawn&&!mp&&(pl.length===0||(sm<=8&&cur.hand.length<=3&&Math.random()<.4)))return hd({peer:cur.id},{type:'DRAW'});
+      if(!G.drawn){
+        if(!mp&&(pl.length===0||(sm<=8&&cur.hand.length<=3&&Math.random()<.4)))return hd({peer:cur.id},{type:'DRAW'});
+      }
       if(pl.length===0)return hd({peer:cur.id},{type:'PASS'});
       pl.sort((a,b)=>{const ra=sm-a.c.v,rb=sm-b.c.v;return((ra>=1&&ra<=13)?Math.abs(7-ra):100+ra)-((rb>=1&&rb<=13)?Math.abs(7-rb):100+rb)});
       const pk=pl[0];
       const remAfter=sm-pk.c.v;
       if(!mp&&sm>=1&&sm<=13&&(remAfter<1||remAfter>13)&&Math.random()<.65)return hd({peer:cur.id},{type:'PASS'});
-      if(pk.c.v===8){const rem=cur.hand.filter((_,i)=>i!==pk.i);const uniq=[...new Set(rem.filter(c=>c.s!=='JK').map(c=>c.s))];const ns=uniq.length?uniq:[...S];hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:ns})}
+      if(pk.c.v===8){const rem=cur.hand.filter((_,i)=>i!==pk.i);const uniq=[...new Set(rem.filter(c=>!isJk(c)).map(c=>c.s))];const ns=uniq.length?uniq:[...S];hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:ns})}
       else hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i});
-    },850);
+    },750);
   }
 }
 function shf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
