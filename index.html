@@ -129,7 +129,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 <script>
 const S=['♠','♥','♦','♣'],PX='dosun26-',BL=[523,659,784,659,587,740,880,740,659,784,988,784,880,784,659,587],BB=[131,0,196,0,147,0,220,0,165,0,247,0,175,196,220,247];
-let pr,id,nm,ih=0,sl=0,rc='',cn=[],hc=null,G=null,ac=null,so=1,bo=1,ls=0,lc=0,bt=null,bs=0,bf=0,ct=null,cdt=null,grt=null,cwt=null,pickIdx=-1,pickSet=new Set();
+let pr,id,nm,ih=0,sl=0,rc='',cn=[],hc=null,G=null,ac=null,so=1,bo=1,ls=0,lc=0,bt=null,bs=0,bf=0,ct=null,cdt=null,grt=null,cwt=null,wdt=null,lastAct=0,pickIdx=-1,pickSet=new Set();
 const $=i=>document.getElementById(i);
 const opR=()=>{ua();sfx('c');$('rm').classList.remove('hid')};
 const clR=()=>{sfx('c');$('rm').classList.add('hid')};
@@ -208,16 +208,28 @@ function drawOne(){
   return G.deck.pop()||null;
 }
 function al(m){G.logs.unshift(m);if(G.logs.length>20)G.logs.pop()}
-function clearAllTimers(){clearTimeout(ct);clearTimeout(cdt);clearTimeout(grt);clearTimeout(cwt)}
+function clearAllTimers(){clearTimeout(ct);ct=null;clearTimeout(cdt);cdt=null;clearTimeout(grt);grt=null;clearTimeout(cwt);cwt=null}
 
 function makeInitState(pls){
   return {phase:'WAIT',round:1,dir:1,turn:0,drawn:0,drawLockedIds:[],drawStack:0,dosunWindow:0,grace:0,deck:[],disc:[],top:null,eff:null,suit:null,lastBy:null,players:pls,logs:[],loserId:null,dosunList:[],dosunVal:null,dosunMult:1,isOpening:0,rps:{},sfx:null,sfxId:0,ci:null,ciId:0};
+}
+function startWatchdog(){
+  clearInterval(wdt);
+  wdt=setInterval(()=>{
+    if(!G||!sl||['WAIT','RESULT'].includes(G.phase))return;
+    if(Date.now()-lastAct<2500)return;
+    if(G.phase==='PLAY'&&G.grace){G.grace=0;sy();return}
+    if(G.phase==='COUNTER_WAIT'){fin(null);return}
+    const cur=G.players[G.turn];
+    const needCpu=G.phase==='MULLIGAN'||G.phase==='RPS'||(G.phase==='PLAY'&&cur&&cur.cpu);
+    if(needCpu){lastAct=Date.now();sc()}
+  },1000);
 }
 function stS(n){
   nm=gn();ih=1;sl=1;id='h1';
   const cnms=['CPU赤','CPU青','CPU緑'],pls=[{id,name:nm,hand:[],pts:0,cpu:0,off:0}];
   for(let i=0;i<n;i++)pls.push({id:'c'+i,name:cnms[i],hand:[],pts:0,cpu:1,off:0});
-  G=makeInitState(pls);$('lobby').classList.add('hid');stR(1);
+  G=makeInitState(pls);$('lobby').classList.add('hid');startWatchdog();stR(1);
 }
 function mkR(){
   nm=gn();ih=1;sl=0;rc=String(Math.floor(1000+Math.random()*9000));$('st').textContent='作成中...';
@@ -250,7 +262,7 @@ function cpI(){const u=location.origin+location.pathname+'?room='+rc;navigator.c
 function sa(a){ua();if(ih)hd({peer:id},a);else if(hc)hc.send(a)}
 function ts(k){G.sfx=k;G.sfxId=(G.sfxId||0)+1}
 function tc(k,n,t,d){G.ci={k,n,t,d};G.ciId=(G.ciId||0)+1}
-function sy(runCpu=1){rd();cn.forEach(c=>{if(c.open)c.send({type:'STATE',state:G})});if(sl&&runCpu)sc()}
+function sy(runCpu=1){lastAct=Date.now();rd();cn.forEach(c=>{if(c.open)c.send({type:'STATE',state:G})});if(sl&&runCpu)sc()}
 function remapId(oldId,newId){
   if(oldId===newId)return;
   if(G.lastBy===oldId)G.lastBy=newId;
@@ -260,19 +272,50 @@ function remapId(oldId,newId){
   if(G.rps&&oldId in G.rps){G.rps[newId]=G.rps[oldId];delete G.rps[oldId]}
 }
 function startGraceIfNeeded(){
-  clearTimeout(grt);G.grace=0;
+  clearTimeout(grt);grt=null;G.grace=0;
   if(G&&G.phase==='PLAY'&&G.dosunWindow&&G.players.some(p=>canDosunPlayer(p))){
     G.grace=1;
-    grt=setTimeout(()=>{if(G&&G.phase==='PLAY'&&G.grace){G.grace=0;sy()}},3200);
+    grt=setTimeout(()=>{grt=null;if(G&&G.phase==='PLAY'&&G.grace){G.grace=0;sy()}},3200);
+  }
+}
+function cpuStep(cur){
+  if(!G||G.phase!=='PLAY'||G.grace||G.players[G.turn].id!==cur.id)return;
+  const ef=effCard();
+  if(G.drawStack>0){
+    if(cur.hand.length>1){
+      const jkIdx=cur.hand.findIndex(c=>isJk(c));
+      if(jkIdx>=0)return hd({peer:cur.id},{type:'PLAY_CARD',idx:jkIdx});
+      const twoIdx=cur.hand.findIndex(c=>c.v===2);
+      if(twoIdx>=0)return hd({peer:cur.id},{type:'PLAY_CARD',idx:twoIdx});
+    }
+    return hd({peer:cur.id},{type:'DRAW'});
+  }
+  const pl=[];
+  if(cur.hand.length>1)cur.hand.forEach((c,i)=>{if(cp(c,ef,G.suit,0))pl.push({c,i})});
+  const sm=hs(cur.hand),mp=cur.hand.length>=8&&pl.length>0;
+  if(!G.drawn){
+    if(!mp&&(pl.length===0||(sm<=8&&cur.hand.length<=3&&Math.random()<.4)))return hd({peer:cur.id},{type:'DRAW'});
+  }
+  if(pl.length===0)return hd({peer:cur.id},{type:'PASS'});
+  pl.sort((a,b)=>{const ra=sm-a.c.v,rb=sm-b.c.v;return((ra>=1&&ra<=13)?Math.abs(7-ra):100+ra)-((rb>=1&&rb<=13)?Math.abs(7-rb):100+rb)});
+  const pk=pl[0],remAfter=sm-pk.c.v;
+  if(!mp&&sm>=1&&sm<=13&&(remAfter<1||remAfter>13)&&Math.random()<.65)return hd({peer:cur.id},{type:'PASS'});
+  if(pk.c.v===8){
+    const rem=cur.hand.filter((_,i)=>i!==pk.i);
+    const uniq=[...new Set(rem.filter(c=>!isJk(c)).map(c=>c.s))];
+    hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:uniq.length?uniq:[...S]});
+  }else{
+    hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i});
   }
 }
 function sc(){
-  clearTimeout(ct);clearTimeout(cdt);if(!G||!sl)return;
+  clearTimeout(ct);ct=null;clearTimeout(cdt);cdt=null;
+  if(!G||!sl)return;
   if(G.phase==='MULLIGAN'){
     const cpus=G.players.filter(p=>p.cpu&&iaf(p.hand)&&!p.md);
     if(cpus.length){
       ct=setTimeout(()=>{
-        if(G.phase!=='MULLIGAN')return;
+        ct=null;if(!G||G.phase!=='MULLIGAN')return;
         cpus.forEach(c=>{if(!c.md)hd({peer:c.id},{type:'MULLIGAN',redraw:1})});
       },650);
     }
@@ -282,7 +325,7 @@ function sc(){
     const cpus=G.players.filter(p=>p.cpu&&!G.rps[p.id]);
     if(cpus.length){
       ct=setTimeout(()=>{
-        if(G.phase!=='RPS')return;
+        ct=null;if(!G||G.phase!=='RPS')return;
         cpus.forEach(c=>{if(!G.rps[c.id])hd({peer:c.id},{type:'RPS',hand:['G','C','P'][Math.floor(Math.random()*3)]})});
       },400);
     }
@@ -291,40 +334,19 @@ function sc(){
   if(G.phase==='COUNTER_WAIT'){
     const humanCanJoin=G.players.some(p=>!p.cpu&&canDosunPlayer(p));
     const dc=G.players.find(p=>p.cpu&&canDosunPlayer(p));
-    if(dc){cdt=setTimeout(()=>{if(G.phase==='COUNTER_WAIT'&&canDosunPlayer(dc))hd({peer:dc.id},{type:'DOSUN'})},humanCanJoin?1400:700);return}
+    if(dc){cdt=setTimeout(()=>{cdt=null;if(G&&G.phase==='COUNTER_WAIT'&&canDosunPlayer(dc))hd({peer:dc.id},{type:'DOSUN'})},humanCanJoin?1400:700);return}
     const c=G.players.find(p=>p.cpu&&!G.dosunList.includes(p.id)&&matchesVal(p.hand,G.dosunVal));
-    if(c)cdt=setTimeout(()=>{if(G.phase==='COUNTER_WAIT')hd({peer:c.id},{type:'COUNTER'})},1100);
+    if(c)cdt=setTimeout(()=>{cdt=null;if(G&&G.phase==='COUNTER_WAIT')hd({peer:c.id},{type:'COUNTER'})},1100);
     return;
   }
   const ef=effCard();
   if(G.phase==='PLAY'&&ef){
     const humanCanDosun=G.players.some(p=>!p.cpu&&canDosunPlayer(p));
     const dc=G.players.find(p=>p.cpu&&canDosunPlayer(p));
-    if(dc)cdt=setTimeout(()=>{if(G.phase==='PLAY'&&canDosunPlayer(dc))hd({peer:dc.id},{type:'DOSUN'})},humanCanDosun?2400:1200);
+    if(dc)cdt=setTimeout(()=>{cdt=null;if(G&&G.phase==='PLAY'&&canDosunPlayer(dc))hd({peer:dc.id},{type:'DOSUN'})},humanCanDosun?2400:1200);
     if(G.grace)return;
     const cur=G.players[G.turn];
-    if(cur&&cur.cpu)ct=setTimeout(()=>{
-      if(!G||G.phase!=='PLAY'||G.grace||G.players[G.turn].id!==cur.id)return;
-      const ef2=effCard();
-      if(G.drawStack>0){
-        if(cur.hand.length>1){
-          const jkIdx=cur.hand.findIndex(c=>isJk(c));
-          if(jkIdx>=0)return hd({peer:cur.id},{type:'PLAY_CARD',idx:jkIdx});
-          const twoIdx=cur.hand.findIndex(c=>c.v===2);
-          if(twoIdx>=0)return hd({peer:cur.id},{type:'PLAY_CARD',idx:twoIdx});
-        }
-        return hd({peer:cur.id},{type:'DRAW'});
-      }
-      const pl=[];if(cur.hand.length>1)cur.hand.forEach((c,i)=>{if(cp(c,ef2,G.suit,0))pl.push({c,i})});
-      const sm=hs(cur.hand),mp=cur.hand.length>=8&&pl.length>0;
-      if(!G.drawn&&!mp&&(pl.length===0||(sm<=8&&cur.hand.length<=3&&Math.random()<.4)))return hd({peer:cur.id},{type:'DRAW'});
-      if(pl.length===0)return hd({peer:cur.id},{type:'PASS'});
-      pl.sort((a,b)=>{const ra=sm-a.c.v,rb=sm-b.c.v;return((ra>=1&&ra<=13)?Math.abs(7-ra):100+ra)-((rb>=1&&rb<=13)?Math.abs(7-rb):100+rb)});
-      const pk=pl[0],remAfter=sm-pk.c.v;
-      if(!mp&&sm>=1&&sm<=13&&(remAfter<1||remAfter>13)&&Math.random()<.65)return hd({peer:cur.id},{type:'PASS'});
-      if(pk.c.v===8){const rem=cur.hand.filter((_,i)=>i!==pk.i);const uniq=[...new Set(rem.filter(c=>!isJk(c)).map(c=>c.s))];hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i,newSuit:uniq.length?uniq:[...S]})}
-      else hd({peer:cur.id},{type:'PLAY_CARD',idx:pk.i});
-    },750);
+    if(cur&&cur.cpu)ct=setTimeout(()=>{ct=null;cpuStep(cur)},750);
   }
 }
 
@@ -428,11 +450,11 @@ function hd(c,d){
   if(d.type==='DOSUN'&&(G.phase==='PLAY'||G.phase==='COUNTER_WAIT')){
     const tv=dosunTargetVal();if(!canDosunPlayer(p)||tv===null)return;
     if(G.phase==='PLAY'){
-      const jkMode=isJk(G.top);clearTimeout(grt);clearTimeout(cwt);
+      const jkMode=isJk(G.top);clearTimeout(grt);grt=null;clearTimeout(cwt);cwt=null;
       G.grace=0;G.dosunWindow=0;G.phase='COUNTER_WAIT';G.dosunList=[pi];G.dosunVal=tv;G.dosunMult=jkMode?2:1;
       al(jkMode?`🃏🔥 ${p.name}「ジョーカーどすん！」宣言！（2倍ポイント！）`:`🔥 ${p.name}「どすん！」宣言！`);
       ts('d');tc('dosun',`${p.name} の一撃！`,jkMode?'🃏 ジョーカーどすん！！':(G.isOpening?'開幕どすん！！':'どすん！！'),jkMode?'ジョーカー同士で一致！ポイント2倍（+200pt）！':`場札「${lb(tv)}」と一致！`);
-      sy();cwt=setTimeout(()=>{if(G&&G.phase==='COUNTER_WAIT')fin(null)},3600);return;
+      sy();cwt=setTimeout(()=>{cwt=null;if(G&&G.phase==='COUNTER_WAIT')fin(null)},3600);return;
     }else{
       G.dosunList.push(pi);
       const names=G.dosunList.map(x=>G.players.find(pl=>pl.id===x)?.name).filter(Boolean).join('・');
